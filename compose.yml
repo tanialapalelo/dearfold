@@ -1,0 +1,20 @@
+# The site as it runs on a server: docker compose up -d --build
+# It listens on this machine only; the web server in front of it does HTTPS.
+services:
+  web:
+    build:
+      context: .
+      args:
+        # The website ID in Umami. It is not a secret. Empty: nothing is counted.
+        UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
+    image: dearfold
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DEARFOLD_PORT:-3050}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    logging:
+      options: { max-size: 5m, max-file: "2" }

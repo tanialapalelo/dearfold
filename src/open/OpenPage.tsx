@@ -4,6 +4,7 @@ import { PaperLining } from '../art/PaperSwatch'
 import { Parcel } from '../art/parcel'
 import { Sheet } from '../art/Sheet'
 import { Tag } from '../art/Tag'
+import { count } from '../count'
 import { decodeGift } from '../gift/link'
 import type { Gift } from '../gift/types'
 import { chime, isMuted, rip, setMuted, swish, wakeSound } from './sound'
@@ -69,6 +70,7 @@ function Unwrap({ gift }: { gift: Gift }) {
         opened: () => {
           clearInterval(helper.current)
           if (!quiet.current) chime()
+          count('/open', 'unwrapped')
           setPhase('card')
         },
       },

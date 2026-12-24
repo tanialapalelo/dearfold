@@ -4,7 +4,8 @@ import { emptyGift, type Gift } from '../src/gift/types'
 
 const draft = (change: Partial<Gift>) => encodeGift({ ...emptyGift(), ...change })
 
-test.beforeEach(({ page, baseURL }) => {
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route('**/count', (route) => route.fulfill({ status: 200, body: '' }))
   page.on('pageerror', (error) => { throw error })
   page.on('console', (message) => { if (message.type() === 'error') throw new Error(message.text()) })
   page.on('request', (request) => {

@@ -5,7 +5,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 coverage/
-.vercel/
 
 # test and factory leftovers
 /playwright-report/

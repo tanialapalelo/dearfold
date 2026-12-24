@@ -12,6 +12,7 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
+    env: { VITE_UMAMI_WEBSITE_ID: 'test-site' },
     command: 'npx vite build --outDir dist-e2e --logLevel warn && npx vite preview --outDir dist-e2e --port 3100 --strictPort',
     url: 'http://localhost:3100',
     reuseExistingServer: false,

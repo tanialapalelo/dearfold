@@ -1,0 +1,11 @@
+# Send nothing to Docker except what the Dockerfile copies.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!index.html
+!public
+!src
+!deploy
+**/*.test.ts

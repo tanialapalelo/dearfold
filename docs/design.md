@@ -9,13 +9,13 @@
 4. A link sent today still opens after new cards and papers are added.
 
 ## Not in this version
-More than 11 cards, category filters, more than 6 papers, stickers on the wrapping, the backup gift code with its "Open your letter" box, photos, music, accounts, analytics, scheduled sending, languages other than English.
+More than 11 cards, category filters, more than 6 papers, stickers on the wrapping, the backup gift code with its "Open your letter" box, photos, music, accounts, scheduled sending, languages other than English.
 
 ## It has failed if
 A letter is lost or cannot be opened, letter text reaches a server, or the tearing looks like a fade-out.
 
 ## How it is built
-- Vite, React, TypeScript. A static site on Vercel. No server code, no database, no environment variables, no secrets.
+- Vite, React, TypeScript. A static site in a small nginx container on our own server. No server code, no database, no secrets.
 - Two pages: `/` (the sender's five steps) and `/open` (the receiver).
 - Tests: Vitest for logic, Playwright for the whole flow at 1280×800 and 390×844.
 - npm, versions pinned, `make check` = lint, typecheck, unit tests, build, Playwright.
@@ -82,7 +82,7 @@ With "reduce motion" on, untying and tearing are short fades. The letter is real
 ## Security and privacy
 - Letters, names and added text are drawn as plain text only. Web addresses in a letter are not clickable. There is no way to add a link or an outside image.
 - Response headers: a strict Content-Security-Policy (own files only, no inline scripts, cannot be framed), `Referrer-Policy: no-referrer`, `nosniff`, and `noindex` on `/open`.
-- No analytics, no outside requests; fonts and stickers are served from our own site.
+- No outside requests. Visits are counted in our own Umami, through our own address: the page (`/` or `/open`), "sent", "unwrapped", browser, language, screen size and rough location. Never the letter, the names, the link or its data, and Umami's script is not loaded. Fonts and stickers are served from our own site.
 - Link previews are the same for every letter and hold no names.
 - The receiver page has a quiet line: "Written by whoever sent you this link. Dearfold never asks for passwords or money."
 - Known limits, stated on the site: the link is not encrypted, it stays in browser history, and a sent letter cannot be taken back.
