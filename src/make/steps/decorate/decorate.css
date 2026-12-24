@@ -1,0 +1,26 @@
+.decorate-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.decorate-tools { display: grid; gap: 14px; align-content: start; }
+/* Over the whole sheet. It scrolls with the page, so a finger on the sheet still scrolls it. */
+.decorate-overlay { position: absolute; inset: 0; }
+.decorate-item {
+  position: absolute; display: grid; place-items: center; padding: 0; border-radius: 12px;
+  touch-action: auto; cursor: grab; border: 2px dashed transparent;
+}
+.decorate-item .sticker { display: block; max-width: none; }
+/* Only the selected thing is dragged; the finger on any other one scrolls the page. */
+.decorate-item[aria-pressed='true'] { touch-action: none; border-color: var(--berry); background: rgb(255 255 255 / .35); }
+.decorate-item:active { cursor: grabbing; }
+.decorate-empty { opacity: .5; }
+.decorate-heading { font-size: 18px; margin: 0 0 4px; }
+.decorate-group { display: grid; gap: 4px; }
+.decorate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.decorate-add { display: grid; place-items: center; min-width: 44px; min-height: 52px; padding: 4px; border-radius: 12px; background: var(--milk); }
+.decorate-add:disabled { opacity: .4; cursor: not-allowed; }
+.decorate-add .sticker { display: block; width: 36px; }
+.decorate-selected { display: grid; gap: 10px; }
+.decorate-text { display: grid; gap: 4px; font-weight: 700; }
+.decorate-text input { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--milk); }
+
+@media (min-width: 760px) {
+  .decorate-step { grid-template-columns: minmax(320px, 520px) minmax(0, 1fr); gap: 32px; }
+}
