@@ -1,0 +1,23 @@
+import { existsSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import { CARDS, FONTS, INKS, PAPERS, RIBBON_COLORS, RIBBONS, STICKERS, TAPES } from './catalog'
+import { emptyGift } from './types'
+
+const lists = { CARDS, FONTS, INKS, STICKERS, PAPERS, RIBBONS, RIBBON_COLORS, TAPES }
+
+it.each(Object.entries(lists))('%s has IDs that fit in a link and are used once', (_name, list) => {
+  const ids = list.map((item) => item.id)
+  expect(new Set(ids).size).toBe(ids.length)
+  for (const id of ids) expect(id).toMatch(/^[a-z0-9-]{1,24}$/)
+})
+
+it('starts every list with the default of a new gift', () => {
+  const gift = emptyGift()
+  expect([CARDS, FONTS, INKS, PAPERS, RIBBONS, RIBBON_COLORS, TAPES].map((list) => list[0]!.id)).toEqual([
+    gift.card, gift.font, gift.ink, gift.paper, gift.ribbon, gift.ribbonColor, gift.tape,
+  ])
+})
+
+it('has a picture for every sticker', () => {
+  for (const { id } of STICKERS) expect(existsSync(`public/stickers/${id}.webp`), id).toBe(true)
+})
