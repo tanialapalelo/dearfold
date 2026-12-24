@@ -16,16 +16,16 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/borel": "5.3.1",
     "@fontsource/caveat": "5.3.1",
     "@fontsource/cormorant-garamond": "5.3.1",
     "@fontsource/cutive-mono": "5.3.1",
-    "@fontsource/figtree": "5.3.1",
     "@fontsource/gaegu": "5.3.1",
     "@fontsource/la-belle-aurore": "5.3.1",
     "@fontsource/lora": "5.3.1",
     "@fontsource/nanum-pen-script": "5.3.1",
+    "@fontsource/quicksand": "5.3.1",
     "@fontsource/reenie-beanie": "5.3.1",
-    "@fontsource/young-serif": "5.3.1",
     "fflate": "0.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"

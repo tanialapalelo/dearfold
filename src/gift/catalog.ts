@@ -112,11 +112,12 @@ export const RIBBONS: Choice[] = [
 
 /** From the shadow in a fold to the brightest sheen. */
 export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string })[] = [
-  { id: 'gold', name: 'Gold', dark: '#87560f', base: '#d79a2f', light: '#fbe0a0' },
-  { id: 'red', name: 'Red', dark: '#7d0f1b', base: '#c22c3b', light: '#f08a8e' },
-  { id: 'green', name: 'Green', dark: '#143026', base: '#2f6650', light: '#8dbba4' },
-  { id: 'cream', name: 'Cream', dark: '#b3a283', base: '#eee2c8', light: '#ffffff' },
-  { id: 'blue', name: 'Blue', dark: '#22305f', base: '#4a62ab', light: '#aebde8' },
+  { id: 'berry', name: 'Berry', dark: '#9c3558', base: '#dd7693', light: '#ffd9e2' },
+  { id: 'cream', name: 'Cream', dark: '#b89f86', base: '#f3e6d3', light: '#fffdf8' },
+  { id: 'gold', name: 'Gold', dark: '#a77b35', base: '#e6bf74', light: '#fff0cd' },
+  { id: 'red', name: 'Red', dark: '#8a1d36', base: '#cc4359', light: '#f7a9b0' },
+  { id: 'green', name: 'Green', dark: '#4b7d68', base: '#8dbba5', light: '#daf0e4' },
+  { id: 'blue', name: 'Blue', dark: '#4f6fa8', base: '#8fb0df', light: '#dfecfb' },
 ]
 
 export const TAPES: Choice[] = [

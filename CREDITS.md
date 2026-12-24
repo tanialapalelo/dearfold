@@ -12,7 +12,7 @@ Mega mendung is a batik pattern from Cirebon, Indonesia. The silk check follows 
 
 | What | Licence |
 |---|---|
-| Fonts: Young Serif, Figtree, La Belle Aurore, Nanum Pen Script, Reenie Beanie, Gaegu, Caveat, Lora, Cutive Mono, Cormorant Garamond | SIL Open Font License 1.1 |
+| Fonts: Borel, Quicksand, La Belle Aurore, Nanum Pen Script, Reenie Beanie, Gaegu, Caveat, Lora, Cutive Mono, Cormorant Garamond | SIL Open Font License 1.1 |
 | Stickers: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, made smaller | MIT |
 | React, fflate | MIT |
 

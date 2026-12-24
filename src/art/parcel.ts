@@ -312,7 +312,7 @@ export class Parcel {
     const dark = picture((ctx) => {
       ctx.drawImage(front, 0, -half, length, half * 2)
       ctx.globalCompositeOperation = 'source-in'
-      ctx.fillStyle = '#2a1420'
+      ctx.fillStyle = '#7d3f52'
       ctx.fillRect(0, -half, length, half * 2)
     })
     const peel: Peel = {
@@ -451,7 +451,7 @@ export class Parcel {
           ctx.scale(-1, 1)
           ctx.drawImage(picture, -W / 2, 0, W, H)
         } else if (mirrored) {
-          ctx.fillStyle = '#2a1420'
+          ctx.fillStyle = '#7d3f52'
           ctx.fillRect(0, 0, W, H)
         }
         return canvas
@@ -591,12 +591,12 @@ export class Parcel {
       small.imageSmoothingQuality = 'high'
       small.drawImage(this.paper, 6, 6, W / 5, H / 5)
       small.globalCompositeOperation = 'source-in'
-      small.fillStyle = '#0b0a20'
+      small.fillStyle = '#b06a58'
       small.fillRect(0, 0, this.shade.width, this.shade.height)
     }
     const { ctx } = this
     ctx.save()
-    for (const [dx, dy, grow, alpha] of [[2, 4, 0, 0.3], [3, 8, 4, 0.2], [4, 13, 9, 0.12]] as const) {
+    for (const [dx, dy, grow, alpha] of [[0, 3, 0, 0.24], [1, 8, 3, 0.15], [1, 14, 6, 0.09]] as const) {
       ctx.globalAlpha = alpha
       ctx.drawImage(this.shade, -30 + dx - grow, -30 + dy - grow, W + 60 + grow * 2, H + 60 + grow * 2)
     }
