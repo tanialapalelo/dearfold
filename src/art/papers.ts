@@ -1,0 +1,233 @@
+import { randomFrom } from './random'
+
+type Ctx = CanvasRenderingContext2D
+const TAU = Math.PI * 2
+
+/** Draws printed paper over a w by h area, in units where a parcel is 300 wide. */
+export function paintPaper(ctx: Ctx, id: string, w: number, h: number): void {
+  ;(PRINTS[id] ?? PRINTS.mega!)(ctx, w, h)
+}
+
+const PRINTS: Record<string, (ctx: Ctx, w: number, h: number) => void> = {
+  // The layered clouds of mega mendung, a batik pattern from Cirebon.
+  mega(ctx, w, h) {
+    fill(ctx, '#b3302b', w, h)
+    const layers: [number, string][] = [
+      [1, '#f5e6c8'], [0.88, '#a9c5e0'], [0.74, '#6b97c8'], [0.59, '#3d69a6'], [0.43, '#234780'], [0.26, '#142a55'],
+    ]
+    for (let row = -1; row * 47 < h + 60; row++) {
+      for (let col = -1; col * 104 < w + 120; col++) {
+        const x = col * 104 + (row % 2 ? 52 : 0)
+        for (const [size, color] of layers) {
+          ctx.save()
+          ctx.translate(x + 46, row * 47 + 30)
+          ctx.scale(size * (row % 2 ? -1 : 1), size)
+          cloud(ctx)
+          ctx.fillStyle = color
+          ctx.fill()
+          ctx.restore()
+        }
+      }
+    }
+  },
+  // Checks in the style of Bugis-Makassar silk weaving.
+  silk(ctx, w, h) {
+    fill(ctx, '#8c1f56', w, h)
+    const band = (at: number, size: number, color: string) => {
+      ctx.fillStyle = color
+      for (let x = at; x < w; x += 60) ctx.fillRect(x, 0, size, h)
+      for (let y = at; y < h; y += 60) ctx.fillRect(0, y, w, size)
+    }
+    band(6, 17, 'rgb(222 104 48 / .62)')
+    band(36, 9, 'rgb(38 36 104 / .6)')
+    band(27, 1.4, '#f2cd68')
+    band(50, 1.4, '#f2cd68')
+    band(13.5, 1, 'rgb(255 226 150 / .7)')
+    ctx.fillStyle = 'rgb(255 255 255 / .055)'
+    for (let y = 0; y < h; y += 1.6) ctx.fillRect(0, y, w, 0.7)
+    ctx.fillStyle = 'rgb(0 0 0 / .07)'
+    for (let x = 0; x < w; x += 1.6) ctx.fillRect(x, 0, 0.7, h)
+  },
+  pine(ctx, w, h) {
+    fill(ctx, '#29473a', w, h)
+    const random = randomFrom(41)
+    scatter(w, h, 46, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 8, y + random() * 8)
+      ctx.rotate(random() * TAU)
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#8fb39b'
+      ctx.lineWidth = 1.5
+      line(ctx, 0, -15, 0, 15)
+      for (let i = -11; i < 13; i += 4) {
+        const reach = 9 - Math.abs(i) * 0.25
+        ctx.strokeStyle = i % 8 ? '#7ba288' : '#a8c7b1'
+        line(ctx, 0, i, -reach, i - 6)
+        line(ctx, 0, i, reach, i - 6)
+      }
+      ctx.restore()
+      for (const [dx, dy] of [[15, 13], [20, 8], [20, 15]] as const) {
+        dot(ctx, x + dx, y + dy, 2.7, '#d44a50')
+        dot(ctx, x + dx - 0.8, y + dy - 0.8, 0.8, '#ffc9c4')
+      }
+    })
+  },
+  candy(ctx, w, h) {
+    fill(ctx, '#f9f0e1', w, h)
+    ctx.save()
+    ctx.rotate(-Math.PI / 4)
+    for (let x = -h; x < w + h; x += 34) {
+      ctx.fillStyle = '#c23a45'
+      ctx.fillRect(x, -h, 14, (w + h) * 2)
+      ctx.fillStyle = '#d98088'
+      ctx.fillRect(x + 20, -h, 2, (w + h) * 2)
+    }
+    ctx.restore()
+  },
+  kraft(ctx, w, h) {
+    fill(ctx, '#c39d6b', w, h)
+    const random = randomFrom(9)
+    for (let i = 0; i < 420; i++) {
+      ctx.strokeStyle = random() > 0.5 ? 'rgb(94 62 28 / .16)' : 'rgb(255 240 210 / .2)'
+      ctx.lineWidth = 0.6
+      const x = random() * w
+      const y = random() * h
+      line(ctx, x, y, x + random() * 9 - 4, y + random() * 5 - 2)
+    }
+    ctx.strokeStyle = '#fff6e2'
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 1.5
+    scatter(w, h, 38, (x, y) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 4
+        line(ctx, x - Math.cos(a) * 5, y - Math.sin(a) * 5, x + Math.cos(a) * 5, y + Math.sin(a) * 5)
+      }
+    })
+  },
+  snow(ctx, w, h) {
+    fill(ctx, '#9dbace', w, h)
+    const random = randomFrom(23)
+    scatter(w, h, 25, (x, y) => {
+      dot(ctx, x + random() * 10, y + random() * 10, 1.4 + random() * 3.6, random() > 0.25 ? '#ffffff' : '#d9e8f1')
+    })
+  },
+}
+
+/** Creases, soft light from the top left and paper grain, over what is already drawn. */
+export function agePaper(ctx: Ctx, w: number, h: number, seed: number): void {
+  const random = randomFrom(seed)
+  const crease = (x1: number, y1: number, x2: number, y2: number, depth: number) => {
+    const length = Math.hypot(x2 - x1, y2 - y1)
+    const nx = -(y2 - y1) / length
+    const ny = (x2 - x1) / length
+    for (const [side, color] of [[1, '0 0 0'], [-1, '255 255 255']] as const) {
+      const shade = ctx.createLinearGradient(x1, y1, x1 + nx * 9 * side, y1 + ny * 9 * side)
+      shade.addColorStop(0, `rgb(${color} / ${depth})`)
+      shade.addColorStop(1, `rgb(${color} / 0)`)
+      ctx.fillStyle = shade
+      ctx.beginPath()
+      ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.lineTo(x2 + nx * 9 * side, y2 + ny * 9 * side)
+      ctx.lineTo(x1 + nx * 9 * side, y1 + ny * 9 * side)
+      ctx.fill()
+    }
+  }
+  crease(0, h * 0.14, w, h * 0.115, 0.2)
+  crease(0, h * 0.86, w, h * 0.885, 0.2)
+  crease(w * 0.07, 0, w * 0.06, h, 0.13)
+  crease(w * 0.94, 0, w * 0.945, h, 0.13)
+  for (let i = 0; i < 13; i++) {
+    const x = random() * w
+    const y = random() * h
+    const a = random() * TAU
+    const length = 24 + random() * 66
+    crease(x, y, x + Math.cos(a) * length, y + Math.sin(a) * length, 0.04 + random() * 0.06)
+  }
+  const light = ctx.createRadialGradient(w * 0.25, h * 0.12, 0, w * 0.25, h * 0.12, h * 1.1)
+  light.addColorStop(0, 'rgb(255 246 222 / .3)')
+  light.addColorStop(0.45, 'rgb(255 246 222 / 0)')
+  light.addColorStop(1, 'rgb(12 8 30 / .36)')
+  ctx.fillStyle = light
+  ctx.fillRect(0, 0, w, h)
+  grain(ctx, w, h)
+}
+
+let noise: HTMLCanvasElement | undefined
+
+export function grain(ctx: Ctx, w: number, h: number): void {
+  if (!noise) {
+    noise = document.createElement('canvas')
+    noise.width = noise.height = 160
+    const random = randomFrom(77)
+    const n = noise.getContext('2d')!
+    const pixels = n.createImageData(160, 160)
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      pixels.data.fill(random() > 0.5 ? 255 : 0, i, i + 3)
+      pixels.data[i + 3] = random() * 26
+    }
+    n.putImageData(pixels, 0, 0)
+  }
+  const pattern = ctx.createPattern(noise, 'repeat')!
+  pattern.setTransform(new DOMMatrix().scale(0.55))
+  ctx.fillStyle = pattern
+  ctx.fillRect(0, 0, w, h)
+}
+
+/** The inside of the wrapping paper, with the sender's words printed all over. */
+export function paintInside(ctx: Ctx, words: string, w: number, h: number): void {
+  fill(ctx, '#fff6e3', w, h)
+  if (words.trim()) {
+    ctx.save()
+    ctx.translate(w / 2, h / 2)
+    ctx.rotate(-0.12)
+    ctx.font = '19px "Nanum Pen Script", cursive'
+    ctx.fillStyle = '#b3302b'
+    ctx.textBaseline = 'middle'
+    const step = ctx.measureText(words).width + 13
+    for (let row = 0, y = -h; y < h; y += 17, row++) {
+      for (let x = -w * 1.2 - (row % 2) * step * 0.5; x < w * 1.2; x += step) ctx.fillText(words, x, y)
+    }
+    ctx.restore()
+  }
+  grain(ctx, w, h)
+}
+
+function cloud(ctx: Ctx) {
+  ctx.beginPath()
+  ctx.moveTo(-50, 13)
+  ctx.bezierCurveTo(-58, 2, -46, -9, -35, -5)
+  ctx.bezierCurveTo(-37, -20, -17, -27, -8, -16)
+  ctx.bezierCurveTo(-1, -29, 21, -26, 21, -11)
+  ctx.bezierCurveTo(32, -18, 45, -9, 40, 1)
+  ctx.bezierCurveTo(52, -1, 57, 11, 47, 15)
+  ctx.bezierCurveTo(36, 20, 26, 11, 14, 17)
+  ctx.bezierCurveTo(4, 23, -9, 12, -20, 17)
+  ctx.bezierCurveTo(-31, 22, -42, 21, -50, 13)
+  ctx.closePath()
+}
+
+function fill(ctx: Ctx, color: string, w: number, h: number) {
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, w, h)
+}
+
+function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number) {
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.lineTo(x2, y2)
+  ctx.stroke()
+}
+
+function dot(ctx: Ctx, x: number, y: number, r: number, color: string) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, TAU)
+  ctx.fill()
+}
+
+function scatter(w: number, h: number, step: number, draw: (x: number, y: number) => void) {
+  for (let row = 0; row * step < h + step; row++) {
+    for (let col = 0; col * step < w + step; col++) draw(col * step + (row % 2 ? step / 2 : 0), row * step)
+  }
+}
