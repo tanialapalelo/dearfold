@@ -2,6 +2,11 @@ import { randomFrom } from './random'
 
 type Ctx = CanvasRenderingContext2D
 const TAU = Math.PI * 2
+/** A cloud: where it starts, then three points for every curve. */
+const CLOUD = [
+  -50, 13, -58, 2, -46, -9, -35, -5, -37, -20, -17, -27, -8, -16, -1, -29, 21, -26, 21, -11, 32, -18, 45, -9, 40, 1,
+  52, -1, 57, 11, 47, 15, 36, 20, 26, 11, 14, 17, 4, 23, -9, 12, -20, 17, -31, 22, -42, 21, -50, 13,
+]
 
 /** Draws printed paper over a w by h area, in units where a parcel is 300 wide. */
 export function paintPaper(ctx: Ctx, id: string, w: number, h: number): void {
@@ -15,20 +20,30 @@ const PRINTS: Record<string, (ctx: Ctx, w: number, h: number) => void> = {
     const layers: [number, string][] = [
       [1, '#f5e6c8'], [0.88, '#a9c5e0'], [0.74, '#6b97c8'], [0.59, '#3d69a6'], [0.43, '#234780'], [0.26, '#142a55'],
     ]
+    const random = randomFrom(61)
     for (let row = -1; row * 47 < h + 60; row++) {
       for (let col = -1; col * 104 < w + 120; col++) {
         const x = col * 104 + (row % 2 ? 52 : 0)
+        // Drawn by hand: no two clouds are the same.
+        const wobble = Array.from({ length: 24 }, () => (random() - 0.5) * 6.5)
+        const tilt = (random() - 0.5) * 0.13
+        const grow = 0.93 + random() * 0.17
+        const drop = (random() - 0.5) * 6
+        const flip = random() > 0.5 ? -1 : 1
         for (const [size, color] of layers) {
           ctx.save()
-          ctx.translate(x + 46, row * 47 + 30)
-          ctx.scale(size * (row % 2 ? -1 : 1), size)
-          cloud(ctx)
+          ctx.translate(x + 46, row * 47 + 30 + drop)
+          ctx.rotate(tilt)
+          ctx.scale(size * grow * flip, size * grow)
+          cloud(ctx, wobble)
           ctx.fillStyle = color
           ctx.fill()
           ctx.restore()
         }
       }
     }
+    dyed(ctx, w, h, random)
+    cracks(ctx, w, h, random)
   },
   // Checks in the style of Bugis-Makassar silk weaving.
   silk(ctx, w, h) {
@@ -193,17 +208,49 @@ export function paintInside(ctx: Ctx, words: string, w: number, h: number): void
   grain(ctx, w, h)
 }
 
-function cloud(ctx: Ctx) {
+/** Dye takes unevenly in cloth: large soft patches, a little lighter or darker. */
+function dyed(ctx: Ctx, w: number, h: number, random: () => number) {
+  for (let i = 0; i < 16; i++) {
+    const x = random() * w
+    const y = random() * h
+    const r = 40 + random() * 80
+    const patch = ctx.createRadialGradient(x, y, 0, x, y, r)
+    const color = random() > 0.5 ? '255 226 190' : '40 8 40'
+    patch.addColorStop(0, `rgb(${color} / .13)`)
+    patch.addColorStop(1, `rgb(${color} / 0)`)
+    ctx.fillStyle = patch
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+}
+
+/** Fine lines where dye ran into cracks in the wax. */
+function cracks(ctx: Ctx, w: number, h: number, random: () => number) {
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 70; i++) {
+    let x = random() * w
+    let y = random() * h
+    let a = random() * TAU
+    ctx.strokeStyle = `rgb(24 20 58 / ${0.12 + random() * 0.2})`
+    ctx.lineWidth = 0.35 + random() * 0.5
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    for (let k = 3 + random() * 9; k > 0; k--) {
+      a += (random() - 0.5) * 1.1
+      x += Math.cos(a) * 6
+      y += Math.sin(a) * 6
+      ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+}
+
+function cloud(ctx: Ctx, wobble: number[]) {
+  const [x0, y0, ...rest] = CLOUD.map((n, i) => n + (wobble[i % wobble.length] ?? 0) * (i % 2 ? 0.6 : 1))
   ctx.beginPath()
-  ctx.moveTo(-50, 13)
-  ctx.bezierCurveTo(-58, 2, -46, -9, -35, -5)
-  ctx.bezierCurveTo(-37, -20, -17, -27, -8, -16)
-  ctx.bezierCurveTo(-1, -29, 21, -26, 21, -11)
-  ctx.bezierCurveTo(32, -18, 45, -9, 40, 1)
-  ctx.bezierCurveTo(52, -1, 57, 11, 47, 15)
-  ctx.bezierCurveTo(36, 20, 26, 11, 14, 17)
-  ctx.bezierCurveTo(4, 23, -9, 12, -20, 17)
-  ctx.bezierCurveTo(-31, 22, -42, 21, -50, 13)
+  ctx.moveTo(x0!, y0!)
+  for (let i = 0; i + 5 < rest.length; i += 6) {
+    ctx.bezierCurveTo(rest[i]!, rest[i + 1]!, rest[i + 2]!, rest[i + 3]!, rest[i + 4]!, rest[i + 5]!)
+  }
   ctx.closePath()
 }
 

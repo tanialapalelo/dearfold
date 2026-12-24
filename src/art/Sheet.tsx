@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { FONTS, INKS, pick, STICKERS } from '../gift/catalog'
 import { SHEET, type Gift, type Spot } from '../gift/types'
 
+const WET = 5
+
 /** Style for anything placed on the sheet. */
 export const placed = (spot: Spot): CSSProperties => ({
   left: spot.x,
@@ -42,6 +44,9 @@ export function Sheet({ gift, shown, children, overlay }: { gift: Gift; shown?: 
   const lowest = Math.max(0, ...[...gift.stickers, ...gift.texts].map((s) => s.y + s.size / 2 + 12))
   const text = gift.letter
   const all = shown === undefined || shown >= text.length
+  // The newest letters are still drying.
+  let wetFrom = Math.max(0, (shown ?? 0) - WET)
+  if (/[\uDC00-\uDFFF]/.test(text[wetFrom] ?? '')) wetFrom--
 
   return (
     <div ref={outer} className="sheet" style={{ height: size.height * size.scale }}>
@@ -53,7 +58,10 @@ export function Sheet({ gift, shown, children, overlay }: { gift: Gift; shown?: 
         {children ?? (
           <>
             <p className="letter-text" style={letterStyle(gift)} aria-hidden={!all}>
-              {all ? text : text.slice(0, shown)}
+              {all ? text : text.slice(0, wetFrom)}
+              {!all && [...text.slice(wetFrom, shown)].map((letter, i, wet) => (
+                <span key={i} style={{ opacity: (wet.length - i) / (WET + 1) }}>{letter}</span>
+              ))}
               {!all && <span className="unwritten">{text.slice(shown)}</span>}
             </p>
             {!all && <p className="only-read-aloud">{text}</p>}

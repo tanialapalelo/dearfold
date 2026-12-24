@@ -1,4 +1,5 @@
 import { pick, RIBBON_COLORS } from '../gift/catalog'
+import { makeRope, type Rope } from './rope'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -9,37 +10,31 @@ const H = 400
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 const part = (t: number, from: number, to: number) => ease(Math.min(1, Math.max(0, (t - from) / (to - from))))
+/** One loop is pulled through before the other. */
+const loop = (loose: number, side: number) => 1 - (side > 0 ? part(loose, 0, 0.72) : part(loose, 0.28, 1)) * 0.96
 
 /**
- * @param t     0 is tied, 1 is gone
+ * The ribbon while it is on the parcel.
+ * @param loose 0 is tied, 1 is when the loops are pulled through
  * @param sheen 0 to 1, where the light runs over the satin
  */
-export function drawRibbon(ctx: Ctx, style: string, colorId: string, t: number, sheen: number): void {
-  if (style === 'none' || t >= 1) return
+export function drawRibbon(ctx: Ctx, style: string, colorId: string, loose: number, sheen: number): void {
+  if (style === 'none') return
   const color = pick(RIBBON_COLORS, colorId)
-  const loose = part(t, 0, 0.5)
-  const slide = part(t, 0.32, 1)
   ctx.save()
-  ctx.globalAlpha = 1 - part(t, 0.78, 1)
   ctx.shadowColor = 'rgb(20 8 20 / .5)'
-
-  const half = style === 'twine' ? 2.6 : 11.5
-  const paint = style === 'twine' ? twine : satin
-  // Four arms leave from the knot, each sliding off its own way.
-  const arms: [number, number, number][] = [
-    [0, W - KNOT.x, 0.05], [Math.PI, KNOT.x, -0.07], [Math.PI / 2, H - KNOT.y, 0.06], [-Math.PI / 2, KNOT.y, -0.05],
-  ]
-  for (const [angle, length, bend] of arms) {
+  const half = halfOf(style)
+  const arms: [number, number][] = [[0, W - KNOT.x], [Math.PI, KNOT.x], [Math.PI / 2, H - KNOT.y], [-Math.PI / 2, KNOT.y]]
+  for (const [angle, length] of arms) {
     ctx.save()
     ctx.translate(KNOT.x, KNOT.y)
-    ctx.rotate(angle + slide * bend * 4)
-    ctx.translate(slide * 330, Math.sin(slide * Math.PI) * 26 * Math.sign(bend))
-    shadow(ctx, 3 + slide * 9)
-    paint(ctx, length + 0.5, half, color, sheen, slide * 14)
+    ctx.rotate(angle)
+    shadow(ctx, 3 + loose * 3)
+    // The ribbon goes slack as the knot opens.
+    ;(style === 'twine' ? twine : satin)(ctx, length + 0.5, half, color, sheen, loose * 5)
     ctx.restore()
   }
-
-  if (style === 'band' && slide < 0.02) {
+  if (style === 'band') {
     ctx.save()
     ctx.translate(KNOT.x, KNOT.y)
     shadow(ctx, 3)
@@ -47,8 +42,90 @@ export function drawRibbon(ctx: Ctx, style: string, colorId: string, t: number, 
     round(ctx, -14, -13, 28, 26, 3)
     ctx.restore()
   }
-  if (style === 'bow') bow(ctx, color, loose, slide)
-  if (style === 'twine') twineBow(ctx, color, loose, slide)
+  if (style === 'bow') bow(ctx, color, loose)
+  if (style === 'twine') twineBow(ctx, color, loose)
+  ctx.restore()
+}
+
+export const halfOf = (style: string) => (style === 'twine' ? 2.6 : 11.5)
+
+/** The pieces the ribbon falls apart into once it is loose. */
+export function looseRopes(style: string, seed: number): Rope[] {
+  const { x, y } = KNOT
+  const ropes = [
+    makeRope([x, 0], [x, H], (t) => [Math.sin(t * 7) * 190, -330 * (1 - t) - 40], seed),
+    makeRope([0, y], [W, y], (t) => [(t - 0.35) * 380, -260 - Math.sin(t * Math.PI) * 240], seed + 1),
+  ]
+  if (style !== 'band') {
+    ropes.push(makeRope([x, y], [x - 48, y + 128], (t) => [-150 - t * 130, -210 + t * 90], seed + 2))
+    ropes.push(makeRope([x, y], [x + 50, y + 122], (t) => [170 + t * 120, -260 + t * 100], seed + 3))
+  }
+  return ropes
+}
+
+/** Draws a falling ribbon. It twists, so its width and its light change along the way. */
+export function drawRope(ctx: Ctx, rope: Rope, style: string, colorId: string): void {
+  const c = pick(RIBBON_COLORS, colorId)
+  const points = rope.points
+  if (style === 'twine') {
+    ctx.save()
+    ctx.shadowColor = 'rgb(20 8 20 / .4)'
+    shadow(ctx, 6)
+    ctx.lineJoin = 'round'
+    rope_(ctx, () => {
+      ctx.beginPath()
+      points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+    }, halfOf(style), c)
+    ctx.restore()
+    return
+  }
+  const half = halfOf(style)
+  const turned = Math.min(1, rope.age * 2.2)
+  const edge = points.map((p, i) => {
+    const a = points[Math.max(0, i - 1)]!
+    const b = points[Math.min(points.length - 1, i + 1)]!
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const face = Math.cos(turned * Math.sin(i * 0.17 + rope.age * 2.6 + rope.sway) * 1.5)
+    const wide = half * (0.22 + 0.78 * Math.abs(face))
+    return { x: p.x, y: p.y, nx: (-(b.y - a.y) / length) * wide, ny: ((b.x - a.x) / length) * wide, face, wide }
+  })
+  ctx.save()
+  ctx.beginPath()
+  edge.forEach((e, i) => (i ? ctx.lineTo(e.x + e.nx, e.y + e.ny) : ctx.moveTo(e.x + e.nx, e.y + e.ny)))
+  edge.toReversed().forEach((e) => ctx.lineTo(e.x - e.nx, e.y - e.ny))
+  ctx.closePath()
+  ctx.shadowColor = 'rgb(20 8 20 / .4)'
+  shadow(ctx, 9)
+  ctx.fillStyle = c.base
+  ctx.fill()
+  noShadow(ctx)
+  for (let i = 1; i < edge.length; i++) {
+    const a = edge[i - 1]!
+    const b = edge[i]!
+    const g = ctx.createLinearGradient(a.x + a.nx, a.y + a.ny, a.x - a.nx, a.y - a.ny)
+    const shine = Math.abs(a.face)
+    if (a.face > 0) {
+      g.addColorStop(0, c.dark)
+      g.addColorStop(0.2, c.base)
+      g.addColorStop(0.25 + shine * 0.3, c.light)
+      g.addColorStop(0.75, c.base)
+      g.addColorStop(1, c.dark)
+    } else {
+      g.addColorStop(0, c.dark)
+      g.addColorStop(0.5, c.base)
+      g.addColorStop(1, c.dark)
+    }
+    ctx.fillStyle = ctx.strokeStyle = g
+    ctx.lineWidth = 0.6
+    ctx.beginPath()
+    ctx.moveTo(a.x + a.nx, a.y + a.ny)
+    ctx.lineTo(b.x + b.nx, b.y + b.ny)
+    ctx.lineTo(b.x - b.nx, b.y - b.ny)
+    ctx.lineTo(a.x - a.nx, a.y - a.ny)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+  }
   ctx.restore()
 }
 
@@ -100,10 +177,10 @@ function twine(ctx: Ctx, length: number, half: number, c: Color, _sheen: number,
     ctx.moveTo(0, 0)
     ctx.bezierCurveTo(length * 0.3, -wave, length * 0.6, wave, length, 0)
   }
-  rope(ctx, path, half, c)
+  rope_(ctx, path, half, c)
 }
 
-function rope(ctx: Ctx, path: () => void, half: number, c: Color) {
+function rope_(ctx: Ctx, path: () => void, half: number, c: Color) {
   ctx.lineCap = 'butt'
   path()
   ctx.lineWidth = half * 2
@@ -118,18 +195,14 @@ function rope(ctx: Ctx, path: () => void, half: number, c: Color) {
   ctx.setLineDash([])
 }
 
-function bow(ctx: Ctx, c: Color, loose: number, slide: number) {
-  if (slide >= 1) return
+function bow(ctx: Ctx, c: Color, loose: number) {
   ctx.save()
-  ctx.translate(KNOT.x, KNOT.y + slide * 260)
-  ctx.rotate(slide * 0.5)
-  ctx.globalAlpha *= 1 - part(slide, 0.5, 1)
-  const size = 1 - loose * 0.93
+  ctx.translate(KNOT.x, KNOT.y)
   for (const side of [-1, 1]) {
     // Tails grow while the loops are pulled through.
     ctx.save()
     ctx.scale(side, 1)
-    const reach = 1 + loose * 0.75
+    const reach = 1 + (1 - loop(loose, side)) * 0.55
     shadow(ctx, 5)
     ctx.beginPath()
     ctx.moveTo(-3, 4)
@@ -146,7 +219,7 @@ function bow(ctx: Ctx, c: Color, loose: number, slide: number) {
   }
   for (const side of [-1, 1]) {
     ctx.save()
-    ctx.scale(side * size, size)
+    ctx.scale(side * loop(loose, side), 0.35 + 0.65 * loop(loose, side))
     shadow(ctx, 6)
     // The loop, then the dark inside of it.
     ctx.beginPath()
@@ -154,9 +227,9 @@ function bow(ctx: Ctx, c: Color, loose: number, slide: number) {
     ctx.bezierCurveTo(26, -48, 84, -58, 93, -22)
     ctx.bezierCurveTo(101, 12, 48, 33, 4, 7)
     ctx.closePath()
-    const loop = ctx.createLinearGradient(20, -46, 58, 22)
-    stops(loop, c)
-    ctx.fillStyle = loop
+    const satinLoop = ctx.createLinearGradient(20, -46, 58, 22)
+    stops(satinLoop, c)
+    ctx.fillStyle = satinLoop
     ctx.fill()
     noShadow(ctx)
     ctx.beginPath()
@@ -190,24 +263,21 @@ function bow(ctx: Ctx, c: Color, loose: number, slide: number) {
   ctx.restore()
 }
 
-function twineBow(ctx: Ctx, c: Color, loose: number, slide: number) {
-  if (slide >= 1) return
+function twineBow(ctx: Ctx, c: Color, loose: number) {
   ctx.save()
-  ctx.translate(KNOT.x, KNOT.y + slide * 260)
-  ctx.globalAlpha *= 1 - part(slide, 0.5, 1)
-  const size = 1 - loose * 0.93
+  ctx.translate(KNOT.x, KNOT.y)
   for (const side of [-1, 1]) {
     ctx.save()
     ctx.scale(side, 1)
     shadow(ctx, 3)
-    rope(ctx, () => {
+    rope_(ctx, () => {
       ctx.beginPath()
       ctx.moveTo(0, 0)
       ctx.bezierCurveTo(6, 24, 26, 30, 24, 62 * (1 + loose))
     }, 2.4, c)
-    ctx.scale(size, size)
+    ctx.scale(loop(loose, side), 0.35 + 0.65 * loop(loose, side))
     shadow(ctx, 3)
-    rope(ctx, () => {
+    rope_(ctx, () => {
       ctx.beginPath()
       ctx.moveTo(0, 0)
       ctx.bezierCurveTo(24, -52, 82, -40, 66, -8)

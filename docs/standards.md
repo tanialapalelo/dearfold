@@ -12,7 +12,7 @@ Short on purpose. ESLint and TypeScript check the rest.
 - Strict TypeScript, no `any`.
 - A step gets `gift` and `update` from the page (`src/make/steps/types.ts`) and keeps only passing things, such as what is selected, in its own state. Never write to `localStorage` in a step.
 - Limits come from `LIMITS` and `SHEET` in `src/gift/types.ts`, and choices from `catalog.ts`. Never repeat them.
-- Use what is there: `CardArt`, `Sheet`, `Sticker`, `placed`, `letterStyle`, `WrappedGift`, `PaperSwatch`, and the classes `button`, `red`, `small`, `quiet`, `note` and `choices`.
+- Use what is there: `CardArt` (with `alive` for one large card at most), `Sheet`, `Sticker`, `placed`, `letterStyle`, `WrappedGift`, `PaperSwatch`, and the classes `button`, `red`, `small`, `quiet`, `note` and `choices`.
 - The styles of a step go in a CSS file next to it, imported by the step, with every class starting with the step's name (`wrap-papers`). Colours come from the variables in `src/styles.css`.
 - Positions on the sheet are whole numbers in sheet units, not pixels. Divide by the scale of the sheet when something is dragged.
 

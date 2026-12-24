@@ -132,23 +132,105 @@ const ART: Record<string, ReactNode> = {
   ),
 }
 
-/** The front of a card. It fills the width it gets. */
-export function CardArt({ id, label }: { id: string; label?: string }) {
-  const card = pick(CARDS, id)
+/**
+ * What moves on a card. It is a drawing of its own on top of the scene, so the
+ * browser does not have to cut the whole scene out again for every frame.
+ */
+const LIFE: Record<string, ReactNode> = {
+  pines: <Snow count={26} />,
+  cottage: (
+    <>
+      {[0, 1, 2].map((i) => <circle key={i} className="life-smoke" cx="155" cy="100" r="7" fill="#e9eef5" style={{ animationDelay: `${i * -1.5}s` }} />)}
+      <g className="life-glow" fill="#ffe39c"><rect x="82" y="192" width="24" height="28" /><rect x="138" y="192" width="24" height="28" /></g>
+      <Snow count={22} />
+    </>
+  ),
+  wreath: <Snow count={14} />,
+  candles: (
+    <>
+      {([[60, 150], [120, 112], [180, 166]] as const).map(([x, y], i) => (
+        <g key={x} style={{ animationDelay: `${i * -0.7}s` }} className="life-flame">
+          <circle cx={x} cy={y - 24} r="34" fill="#f9cf7a" opacity=".16" />
+          <path d={`M${x} ${y - 50}q18 27 0 46-18-19 0-46z`} fill="#f6b94f" /><path d={`M${x} ${y - 31}q8 14 0 23-8-9 0-23z`} fill="#fff6d8" />
+        </g>
+      ))}
+    </>
+  ),
+  baubles: <g fill="#fff">{([[54, 140], [114, 210], [174, 118]] as const).map(([x, y], i) => <Spark key={x} x={x} y={y} wait={i * 1.3} />)}</g>,
+  star: <g fill="#fff6d8">{([[120, 62], [193, 131], [59, 130], [165, 248], [78, 247], [120, 160]] as const).map(([x, y], i) => <Spark key={i} x={x} y={y} wait={i * 0.8} />)}</g>,
+  birthday: (
+    <>
+      {[96, 120, 144].map((x, i) => (
+        <g key={x} style={{ animationDelay: `${i * -0.6}s` }} className="life-flame">
+          <path d={`M${x} 79q12 16 0 27-12-11 0-27z`} fill="#f9bf55" /><path d={`M${x} 90q5 9 0 14-5-5 0-14z`} fill="#fff6d8" />
+        </g>
+      ))}
+    </>
+  ),
+  love: <path className="life-beat" d="M0 74C-92 8-66-66 0-28 66-66 92 8 0 74z" fill="#fff1ea" />,
+}
+
+/** Each flake has its own size, place, speed and drift. */
+function Snow({ count }: { count: number }) {
   return (
-    <svg className="card-art" viewBox="0 0 240 320" role="img" aria-label={label ?? `${card.name} card`}>
-      {ART[card.id]}
-    </svg>
+    <g fill="#fff">
+      {Array.from({ length: count }, (_, i) => {
+        const size = 0.9 + ((i * 7) % 10) / 5
+        const seconds = 15 - size * 2.6
+        return (
+          <circle key={i} className={i % 2 ? 'life-snow' : 'life-snow other'} cx={(i * 67) % 240} cy="-8" r={size}
+            opacity={0.55 + size / 7} style={{ animationDuration: `${seconds}s`, animationDelay: `${-((i * 2.7) % seconds)}s` }} />
+        )
+      })}
+    </g>
   )
 }
 
-/** Render once per page: the shadow between two layers of paper. */
+function Spark({ x, y, wait }: { x: number; y: number; wait: number }) {
+  return <path className="life-spark" d={`M${x} ${y - 9}q1.4 7.6 9 9-7.6 1.4-9 9-1.4-7.6-9-9 7.6-1.4 9-9z`} style={{ animationDelay: `${wait}s` }} />
+}
+
+/**
+ * The front of a card. It fills the width it gets.
+ * `alive` lets snow fall and candles burn: only for one large card at a time.
+ */
+export function CardArt({ id, label, alive = false }: { id: string; label?: string; alive?: boolean }) {
+  const card = pick(CARDS, id)
+  return (
+    <span className="card-art">
+      {/* A little is trimmed off, because the cut edges move by a few units. */}
+      <svg viewBox="4.5 6 231 308" role="img" aria-label={label ?? `${card.name} card`}>
+        {ART[card.id]}
+        <rect width="240" height="320" filter="url(#fibres)" />
+      </svg>
+      {alive && LIFE[card.id] && <svg className="card-life" viewBox="4.5 6 231 308" aria-hidden="true">{LIFE[card.id]}</svg>}
+    </span>
+  )
+}
+
+/** Render once per page: how paper looks when it is cut and laid on paper. */
 export function ArtDefs() {
   return (
     <svg width="0" height="0" aria-hidden="true" className="defs">
       <defs>
-        <filter id="cut" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="2" stdDeviation="1.7" floodColor="#1a1020" floodOpacity=".34" />
+        {/* Scissors never cut a perfect line, and paper has a lit edge and a shadow. */}
+        <filter id="cut" x="-20%" y="-20%" width="140%" height="150%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".034" numOctaves="2" seed="8" result="hand" />
+          <feDisplacementMap in="SourceGraphic" in2="hand" scale="6" xChannelSelector="R" yChannelSelector="G" result="shape" />
+          <feOffset in="shape" dy="1" result="lower" />
+          <feComposite in="shape" in2="lower" operator="out" result="rim" />
+          <feColorMatrix in="rim" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .96  0 0 0 .42 0" result="lit" />
+          <feDropShadow in="shape" dx=".5" dy="1" stdDeviation=".5" floodColor="#160c1c" floodOpacity=".42" result="near" />
+          <feDropShadow in="shape" dx="1.4" dy="4.4" stdDeviation="3.2" floodColor="#160c1c" floodOpacity=".3" result="far" />
+          <feMerge><feMergeNode in="far" /><feMergeNode in="near" /><feMergeNode in="lit" /></feMerge>
+        </filter>
+        {/* The tooth of thick paper, lit from the top left. */}
+        <filter id="fibres" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".55 .8" numOctaves="3" seed="3" result="tooth" />
+          <feDiffuseLighting in="tooth" surfaceScale=".4" lightingColor="#fff" result="light">
+            <feDistantLight azimuth="225" elevation="58" />
+          </feDiffuseLighting>
+          <feColorMatrix in="light" values="0 0 0 0 .12  0 0 0 0 .07  0 0 0 0 .1  -1.1 0 0 0 1" />
         </filter>
       </defs>
     </svg>

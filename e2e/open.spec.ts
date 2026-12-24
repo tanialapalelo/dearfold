@@ -35,13 +35,18 @@ test('untie, tear and read', async ({ page }) => {
 
   await page.waitForTimeout(900)
   const box = (await parcel(page).boundingBox())!
-  for (let row = 0; row < 9 && (await parcel(page).isVisible()); row++) {
-    const y = box.y + (box.height * (row + 0.5)) / 9
-    await page.mouse.move(box.x + 6, y)
+  // From the left, then from the right: a strip folds over what lies ahead of it.
+  let strokes = 0
+  for (; strokes < 14 && (await parcel(page).isVisible()); strokes++) {
+    const y = box.y + (box.height * (Math.floor(strokes / 2) + 0.5)) / 7
+    const [from, to] = strokes % 2 ? [box.width - 6, 6] : [6, box.width - 6]
+    await page.mouse.move(box.x + from, y)
     await page.mouse.down()
-    await page.mouse.move(box.x + box.width - 6, y, { steps: 14 })
+    await page.mouse.move(box.x + to, y, { steps: 14 })
     await page.mouse.up()
+    await page.waitForTimeout(120)
   }
+  test.info().annotations.push({ type: 'strokes', description: String(strokes) })
   await expect(letter(page)).toContainText('burned the cookies', { timeout: 8000 })
   await page.getByRole('button', { name: 'Show it all' }).click()
   await expect(letter(page).getByAltText('Cookie')).toBeVisible()
@@ -50,6 +55,20 @@ test('untie, tear and read', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Read it again' }).click()
   await expect(page.getByRole('status')).toHaveText('Touch the ribbon to untie it')
+})
+
+test('taps alone open it too', async ({ page }) => {
+  await open(page, { ribbon: 'none' })
+  const box = (await parcel(page).boundingBox())!
+  let taps = 0
+  for (; taps < 30 && (await parcel(page).isVisible()); taps++) {
+    // Up and down the paper in an uneven way, as a thumb would.
+    await page.mouse.click(box.x + box.width * (0.2 + 0.6 * ((taps * 0.37) % 1)), box.y + box.height * (0.12 + 0.76 * ((taps * 0.23) % 1)))
+    await page.waitForTimeout(200)
+  }
+  await expect(letter(page)).toContainText('burned the cookies', { timeout: 8000 })
+  test.info().annotations.push({ type: 'taps', description: String(taps) })
+  expect(taps).toBeLessThan(26)
 })
 
 test('only the page and the event are counted, never the letter', async ({ page }) => {

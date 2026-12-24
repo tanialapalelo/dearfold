@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { Gift } from '../gift/types'
 
-/** A paper tag on a string. It swings like a pendulum when it is touched. */
-export function Tag({ gift, dropped = false }: { gift: Pick<Gift, 'to' | 'from' | 'ribbon'>; dropped?: boolean }) {
+/** A paper tag on a string. It swings like a pendulum when it is touched, and each time `stirs` goes up. */
+export function Tag({ gift, dropped = false, stirs = 0 }: { gift: Pick<Gift, 'to' | 'from' | 'ribbon'>; dropped?: boolean; stirs?: number }) {
   const arm = useRef<HTMLDivElement>(null)
   const swing = useRef({ angle: 0, speed: 0, frame: 0, last: 0 })
 
@@ -30,6 +30,10 @@ export function Tag({ gift, dropped = false }: { gift: Pick<Gift, 'to' | 'from' 
       s.frame = 0
     }
   }, [])
+
+  useEffect(() => {
+    if (stirs) push(stirs % 2 ? 1.9 : -1.9)
+  }, [stirs])
 
   if (!gift.to.trim() && !gift.from.trim()) return null
   return (
