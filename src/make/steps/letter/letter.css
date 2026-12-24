@@ -1,0 +1,26 @@
+.letter-step { display: grid; gap: 16px; align-items: start; }
+/* Same box and line breaking as `.letter-text`, so a letter wraps the same way on /open. */
+.letter-step-field {
+  display: block; width: 100%; padding: 0; border: 0; margin: 0; resize: none; overflow: hidden;
+  background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; outline: none;
+}
+.letter-step-field::placeholder { color: var(--soft); opacity: .8; }
+.sheet:has(.letter-step-field:focus-visible) { outline: 3px solid var(--berry); outline-offset: 2px; }
+.letter-step-tools { display: grid; gap: 14px; align-content: start; }
+.letter-step-count { text-align: right; }
+.letter-step-fonts, .letter-step-inks { display: flex; flex-wrap: wrap; gap: 8px; }
+.letter-step-choice { position: relative; cursor: pointer; }
+.letter-step-font, .letter-step-ink {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 3px solid transparent; background: var(--milk); font-size: 18px;
+}
+.letter-step-ink { font-size: 14px; }
+.letter-step-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--soft); }
+.letter-step-choice:has(input:checked) > span { border-color: var(--berry); color: var(--berry); font-weight: 700; }
+.letter-step-choice:has(input:focus-visible) > span { outline: 3px solid var(--berry); outline-offset: 2px; }
+
+@media (min-width: 760px) {
+  .letter-step { grid-template-columns: minmax(320px, 520px) 1fr; gap: 32px; }
+  .letter-step-count { text-align: left; }
+}
