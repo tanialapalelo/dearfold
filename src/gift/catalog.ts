@@ -111,7 +111,7 @@ export const RIBBONS: Choice[] = [
   { id: 'none', name: 'None' },
 ]
 
-/** From the shadow in a fold to the brightest sheen. */
+/** The shadow in a fold, the ribbon itself, and its stitches. */
 export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string })[] = [
   { id: 'berry', name: 'Berry', dark: '#9c3558', base: '#dd7693', light: '#ffd9e2' },
   { id: 'cream', name: 'Cream', dark: '#b89f86', base: '#f3e6d3', light: '#fffdf8' },

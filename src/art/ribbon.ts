@@ -1,6 +1,6 @@
 import { pick, RIBBON_COLORS } from '../gift/catalog'
+import { drawKnot, drawStrip, rounded, strip, type Row } from './fabric'
 import { makeRope, type Rope } from './rope'
-import { bandCloth, drawCloth, knotCloth, loopCloth, strandCloth, tailCloth, type Cloth } from './satin'
 
 type Ctx = CanvasRenderingContext2D
 type Color = (typeof RIBBON_COLORS)[number]
@@ -9,7 +9,7 @@ type Color = (typeof RIBBON_COLORS)[number]
 export const KNOT = { x: 116, y: 138 }
 const W = 300
 const H = 400
-const HALF = 9
+const HALF = 7
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 const part = (t: number, from: number, to: number) => ease(Math.min(1, Math.max(0, (t - from) / (to - from))))
@@ -19,26 +19,79 @@ const pulled = (loose: number, side: number) => (side > 0 ? part(loose, 0, 0.72)
 /**
  * The ribbon while it is on the parcel.
  * @param loose 0 is tied, 1 is when the loops are pulled through
- * @param sheen 0 to 1, where a band of light runs over the satin
  */
-export function drawRibbon(ctx: Ctx, style: string, colorId: string, loose: number, sheen: number): void {
+export function drawRibbon(ctx: Ctx, style: string, colorId: string, loose: number): void {
   if (style === 'none') return
   const color = pick(RIBBON_COLORS, colorId)
   if (style === 'twine') return drawTwine(ctx, color, loose)
-  const glint = sheen > 0 ? -60 + sheen * 520 : undefined
   const { x, y } = KNOT
-  lay(ctx, 2.5, 0.34, [bandCloth([0, y], [W, y], HALF, loose, 1)], color, glint)
-  lay(ctx, 3, 0.36, [bandCloth([x, 0], [x, H], HALF, loose, 4)], color, glint)
+  lay(ctx, 2, 0.26, [0, y - 20, W, y + 20], (on) => drawStrip(on, band([0, y], [W, y], loose, 1), color))
+  lay(ctx, 2.4, 0.28, [x - 20, 0, x + 20, H], (on) => drawStrip(on, band([x, 0], [x, H], loose, 4), color))
   if (style !== 'bow') return
-  const parts: [number, Cloth[]][] = [
-    [6, [tailCloth(-1, 118 + 46 * pulled(loose, -1), HALF, 30, 2.1), tailCloth(1, 150 + 40 * pulled(loose, 1), HALF, 46, 0.6)]],
-    [8, [loopCloth(-1, 66, 15.5, -0.2, pulled(loose, -1), 0.8), loopCloth(1, 74, 16.5, -0.07, pulled(loose, 1), 2.6)]],
-    [3, [knotCloth(loose)]],
-  ]
+  const [left, right] = [pulled(loose, -1), pulled(loose, 1)]
   ctx.save()
   ctx.translate(x, y)
-  for (const [height, cloths] of parts) lay(ctx, height, 0.4, cloths, color, glint && glint - x - y * 0.35)
+  lay(ctx, 4, 0.24, [-110, -10, 175, 230], (on) => {
+    drawStrip(on, tail(ends(left, right)[0]!, 2.3), color, true)
+    drawStrip(on, tail(ends(left, right)[1]!, 0.6), color, true)
+  })
+  lay(ctx, 5, 0.26, [-120, -95, 130, 60], (on) => {
+    drawStrip(on, loop(-1, 74, 25, 0.56, left), color)
+    drawStrip(on, loop(1, 88, 27, 0.44, right), color)
+  })
+  lay(ctx, 2, 0.34, [-16, -16, 16, 16], (on) => {
+    on.rotate(0.06)
+    on.scale(1 + loose * 0.2, 1 + loose * 0.2)
+    drawKnot(on, color)
+  })
   ctx.restore()
+}
+
+/** Ribbon around the parcel. It goes slack when the bow is pulled. */
+function band(from: readonly [number, number], to: readonly [number, number], loose: number, seed: number): Row[] {
+  const across = to[0] !== from[0]
+  const points = Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40
+    const aside = Math.sin(t * 9 + seed) * (0.5 + loose * 6 * Math.sin(t * Math.PI))
+    return { x: from[0] + (to[0] - from[0]) * t + (across ? 0 : aside), y: from[1] + (to[1] - from[1]) * t + (across ? aside : 0) }
+  })
+  return strip(points, (i) => HALF + Math.sin(i * 0.9 + seed) * 0.25)
+}
+
+/**
+ * A loop of the bow: ribbon that leaves the knot, turns over at the far end and
+ * comes back lower. The paper shows through it.
+ */
+function loop(side: number, long: number, high: number, rise: number, gone: number): Row[] {
+  const size = 1 - gone * 0.94
+  const points = Array.from({ length: 57 }, (_, i) => {
+    const a = (i / 56) * Math.PI
+    const x = long * size * Math.sin(a) ** 0.85
+    // Fuller above than below, and hanging a little at the end.
+    const y = -Math.sin(a * 2) * high * (a < Math.PI / 2 ? 1.12 : 0.8) * (0.35 + 0.65 * size) + 7 * Math.sin(a) ** 3
+    return { x: side * (x * Math.cos(rise) + y * Math.sin(rise)), y: y * Math.cos(rise) - x * Math.sin(rise) }
+  })
+  return strip(points, (i) => {
+    const t = i / 56
+    const gathered = 0.42 + 0.58 * Math.min(1, Math.sin(t * Math.PI) * 1.7)
+    const over = Math.min(1, Math.max(-1, (t - 0.43) * 7))
+    return HALF * 1.12 * gathered * Math.sin((over * Math.PI) / 2)
+  })
+}
+
+/** Where the two loose ends lie, from the knot. They get longer as the loops are pulled through. */
+const ends = (left: number, right: number): [number, number][][] => [
+  [[0, 2], [-9, 30], [-32, 56], [-30, 92], [-52, 122], [-44, 158 + 40 * left]],
+  [[0, 2], [18, 24], [50, 30], [72, 52], [104, 50], [138 - 30 * right, 74 + 60 * right]],
+]
+
+/** A loose end, through these points. It turns over on its way. */
+function tail(through: [number, number][], seed: number): Row[] {
+  const points = rounded(through.map(([x, y]) => ({ x, y })), 12)
+  return strip(points, (i) => {
+    const t = i / (points.length - 1)
+    return HALF * Math.min(1, 0.45 + t * 3) * Math.cos(1.95 * Math.sin(t * 6 + seed) * Math.min(1, t * 2.5) * Math.min(1, (1 - t) * 5))
+  })
 }
 
 export const halfOf = (style: string) => (style === 'twine' ? 1.9 : HALF)
@@ -47,12 +100,14 @@ export const halfOf = (style: string) => (style === 'twine' ? 1.9 : HALF)
 export function looseRopes(style: string, seed: number): Rope[] {
   const { x, y } = KNOT
   const ropes = [
-    makeRope([x, 0], [x, H], (t) => [Math.sin(t * 7) * 190, -330 * (1 - t) - 40], seed),
-    makeRope([0, y], [W, y], (t) => [(t - 0.35) * 380, -260 - Math.sin(t * Math.PI) * 240], seed + 1),
+    makeRope([[x, 0], [x, H]], (t) => [Math.sin(t * 7) * 190, -330 * (1 - t) - 40], seed),
+    makeRope([[0, y], [W, y]], (t) => [(t - 0.35) * 380, -260 - Math.sin(t * Math.PI) * 240], seed + 1),
   ]
   if (style !== 'band') {
-    ropes.push(makeRope([x, y], [x - 34, y + 164], (t) => [-150 - t * 130, -210 + t * 90], seed + 2))
-    ropes.push(makeRope([x, y], [x + 50, y + 190], (t) => [170 + t * 120, -260 + t * 100], seed + 3))
+    const [left, right] = ends(1, 1).map((path) =>
+      rounded(path.map(([a, b]) => ({ x: x + a, y: y + b }))).map((p) => [p.x, p.y] as const))
+    ropes.push(makeRope(left!, (t) => [-150 - t * 130, -210 + t * 90], seed + 2))
+    ropes.push(makeRope(right!, (t) => [110 + t * 100, -240 + t * 100], seed + 3))
   }
   return ropes
 }
@@ -68,23 +123,29 @@ export function drawRope(ctx: Ctx, rope: Rope, style: string, colorId: string): 
     return
   }
   const turning = Math.min(1, rope.age * 2.2)
-  const cloth = strandCloth(rope.points, HALF, (i) => turning * Math.sin(i * 0.17 + rope.age * 2.6 + rope.sway) * 1.35)
-  lay(ctx, 10, 0.26, [cloth], color)
+  const points = rounded(rope.points)
+  const xs = points.map((p) => p.x)
+  const ys = points.map((p) => p.y)
+  const box: Box = [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12]
+  const rows = strip(points, (i) => HALF * Math.cos(turning * Math.sin(i * 0.057 + rope.age * 2.6 + rope.sway) * 2.2))
+  lay(ctx, 8, 0.2, box, (on) => drawStrip(on, rows, color))
 }
 
 let spare: HTMLCanvasElement | undefined
 let small: HTMLCanvasElement | undefined
 
+type Box = [left: number, top: number, right: number, bottom: number]
+
 /**
- * Lays cloth down with one soft shadow under the whole of it. It is drawn on
- * its own first, on a canvas no larger than the cloth. The shadow is a tiny
+ * Lays ribbon down with one soft shadow under the whole of it. It is drawn on
+ * its own first, on a canvas no larger than its box. The shadow is a tiny
  * copy of it, stretched: that looks as soft as a blur and costs far less.
  */
-function lay(ctx: Ctx, height: number, dark: number, cloths: Cloth[], color: Color, glint?: number): void {
+function lay(ctx: Ctx, height: number, dark: number, [x0, y0, x1, y1]: Box, draw: (on: Ctx) => void): void {
   const m = ctx.getTransform()
-  const points = cloths.flat(2)
-  const xs = points.map(([x, y]) => m.a * x + m.c * y + m.e)
-  const ys = points.map(([x, y]) => m.b * x + m.d * y + m.f)
+  const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] as const
+  const xs = corners.map(([x, y]) => m.a * x + m.c * y + m.e)
+  const ys = corners.map(([x, y]) => m.b * x + m.d * y + m.f)
   const left = Math.max(0, Math.floor(Math.min(...xs)) - 2)
   const top = Math.max(0, Math.floor(Math.min(...ys)) - 2)
   const w = Math.min(ctx.canvas.width, Math.ceil(Math.max(...xs)) + 2) - left
@@ -97,7 +158,9 @@ function lay(ctx: Ctx, height: number, dark: number, cloths: Cloth[], color: Col
   on.setTransform(1, 0, 0, 1, 0, 0)
   on.clearRect(0, 0, w, h)
   on.setTransform(m.a, m.b, m.c, m.d, m.e - left, m.f - top)
-  for (const cloth of cloths) drawCloth(on, cloth, color, glint)
+  on.save()
+  draw(on)
+  on.restore()
   const scale = Math.hypot(m.a, m.b)
   const cell = Math.max(2, height * 0.8 * scale)
   const sw = Math.ceil(w / cell) + 4

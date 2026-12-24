@@ -99,7 +99,6 @@ export class Parcel {
   private shadeOld = true
   private loose = 0
   private looseFor = 0
-  private sheen = 0
   private nudge = 0
   private frame = 0
   private last = 0
@@ -144,19 +143,12 @@ export class Parcel {
     this.start()
   }
 
-  /** The light runs over the ribbon once. */
-  shine(): void {
-    if (this.calm) return
-    this.sheen = 0.001
-    this.start()
-  }
-
   /** A small shake, as if something wants to get out. */
   stir(): void {
     if (this.calm || !this.tied || this.nudge > 0) return
     this.nudge = 0.001
     this.events.nudged?.()
-    this.shine()
+    this.start()
   }
 
   untie(): void {
@@ -501,7 +493,6 @@ export class Parcel {
     const dt = Math.min(0.04, (now - this.last) / 1000)
     this.last = now
     if (!this.tied) this.fallApart(dt)
-    if (this.sheen > 0) this.sheen = this.sheen >= 1 ? 0 : Math.min(1, this.sheen + dt / 1.7)
     if (this.nudge > 0) this.nudge = this.nudge >= 1 ? 0 : Math.min(1, this.nudge + dt / 0.9)
     this.peels = this.peels.filter((peel) => !this.collapsed && this.movePeel(peel, dt))
     this.scraps = this.scraps.filter((scrap) => this.moveScrap(scrap, dt))
@@ -513,7 +504,7 @@ export class Parcel {
         this.events.opened?.()
       }
     }
-    const busy = this.sheen > 0 || this.nudge > 0 || this.scraps.length > 0 || this.peels.length > 0
+    const busy = this.nudge > 0 || this.scraps.length > 0 || this.peels.length > 0
       || this.ropes.length > 0 || (!this.tied && this.looseFor < 0.5) || (this.collapsed && !this.done)
     this.frame = this.frame === -1 ? -1 : busy ? requestAnimationFrame(this.step) : 0
   }
@@ -572,7 +563,7 @@ export class Parcel {
     }
     if (this.loose < 1) {
       if (this.calm) ctx.globalAlpha = 1 - this.loose
-      drawRibbon(ctx, this.gift.ribbon, this.gift.ribbonColor, this.calm ? 0 : this.loose, this.sheen)
+      drawRibbon(ctx, this.gift.ribbon, this.gift.ribbonColor, this.calm ? 0 : this.loose)
     }
     ctx.restore()
     if (!this.calm) for (const peel of this.peels) this.drawPeel(peel)

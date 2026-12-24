@@ -89,7 +89,6 @@ function Unwrap({ gift }: { gift: Gift }) {
       p.layout(innerWidth, innerHeight, { x: box.left, y: box.top, width: box.width })
     }
     layout()
-    p.shine()
     // The words inside the paper need their font before they are printed.
     void document.fonts.load('19px "Nanum Pen Script"').then(() => live && layout(), () => undefined)
     addEventListener('resize', layout)

@@ -11,17 +11,27 @@ export interface Rope {
 const GRAVITY = 1050
 const STEP = 1 / 120
 
-export function makeRope(from: readonly [number, number], to: readonly [number, number], kick: (t: number) => readonly [number, number], seed: number): Rope {
+/** Lays a rope along a path, so that it starts to fall in the shape it had. */
+export function makeRope(path: readonly (readonly [number, number])[], kick: (t: number) => readonly [number, number], seed: number): Rope {
   const random = randomFrom(seed)
-  const count = Math.max(6, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 11))
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i]![0], y - path[i]![1]))
+  const total = lengths.reduce((sum, length) => sum + length, 0)
+  const count = Math.max(6, Math.round(total / 11))
+  const at = (t: number): [number, number] => {
+    let left = t * total
+    let i = 0
+    while (i < lengths.length - 1 && left > lengths[i]!) left -= lengths[i++]!
+    const [a, b] = [path[i]!, path[i + 1]!]
+    const part = left / (lengths[i] || 1)
+    return [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part]
+  }
   const points = Array.from({ length: count + 1 }, (_, i) => {
     const t = i / count
-    const x = from[0] + (to[0] - from[0]) * t
-    const y = from[1] + (to[1] - from[1]) * t
+    const [x, y] = at(t)
     const [vx, vy] = kick(t)
     return { x, y, px: x - (vx + (random() - 0.5) * 40) * STEP, py: y - (vy + (random() - 0.5) * 40) * STEP }
   })
-  return { points, link: Math.hypot(to[0] - from[0], to[1] - from[1]) / count, sway: random() * 6, age: 0 }
+  return { points, link: total / count, sway: random() * 6, age: 0 }
 }
 
 export function moveRope(rope: Rope, dt: number): void {

@@ -20,7 +20,6 @@ export function WrappedGift({ gift }: { gift: Gift }) {
       parcel.layout(width + m * 2, (width * PARCEL.height) / PARCEL.width + m * 2, { x: m, y: m, width })
     }
     layout()
-    parcel.shine()
     const watch = new ResizeObserver(layout)
     watch.observe(box.current!)
     return () => {

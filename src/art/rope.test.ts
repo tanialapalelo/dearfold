@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { makeRope, moveRope } from './rope'
 
 it('falls without stretching or breaking', () => {
-  const rope = makeRope([0, 100], [300, 100], (t) => [(t - 0.5) * 500, -200], 3)
+  const rope = makeRope([[0, 100], [300, 100]], (t) => [(t - 0.5) * 500, -200], 3)
   for (let i = 0; i < 90; i++) moveRope(rope, 1 / 60)
   let length = 0
   rope.points.forEach((p, i) => {

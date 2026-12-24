@@ -77,7 +77,7 @@ With "reduce motion" on, untying and tearing are short fades. The letter is real
 - The pictures in `docs/screens/` show what goes where. Their colours and lettering are from before: follow this section and the receiver page instead.
 - Papers: mega mendung (first), silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow. No kawung or parang: both appear in lists of patterns once reserved for royalty.
 - The tag hangs on a string and swings.
-- Paper is printed pattern plus grain, creases and soft light. Ribbon is satin, shaded as a real folded cloth (`src/art/satin.ts`): the light follows its folds.
+- Paper is printed pattern plus grain, creases and soft light. Ribbon is slim and drawn flat (`src/art/fabric.ts`): one color, a darker inside, a fine line along each edge, open loops that the paper shows through. No shine and no computed light.
 - Paper and tearing are drawn on a canvas. Every strip has its own shape; nothing is cut in advance until the last pieces fall.
 - Sounds (rip, ribbon, reveal) are generated in the browser, so there are no audio files or licences.
 - Works on current Safari, Chrome and Firefox, phone and desktop, and must open inside the Instagram and WhatsApp browsers. If sound, sharing or copying is missing there, the rest still works. Never scrolls sideways.
