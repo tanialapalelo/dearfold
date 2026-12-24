@@ -1,0 +1,22 @@
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vercel/
+
+# test and factory leftovers
+/playwright-report/
+/test-results/
+/qa-artifacts/
+/app.log
+/.factory/
+
+# local tool state
+.claude/settings.local.json
+CLAUDE.local.md
+.superpowers/
+.lavish/
+dist-e2e/
