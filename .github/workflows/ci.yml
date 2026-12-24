@@ -76,9 +76,21 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
       - run: '"$RUNNER_TEMP/gitleaks" git . --redact --verbose --no-banner'
 
+  image:
+    name: Image (build, start, headers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build
+      - run: curl -sSf -o /dev/null --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3050/
+      - run: ./deploy/check.sh http://127.0.0.1:3050
+
   factory:
     name: Factory
-    needs: [code, flow, secrets]
+    needs: [code, flow, secrets, image]
     # Only the Developer agent's pull requests, never forks. Also when a check
     # failed, because that starts a fix round.
     if: >-

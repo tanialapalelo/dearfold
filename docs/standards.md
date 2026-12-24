@@ -4,9 +4,9 @@ Short on purpose. ESLint and TypeScript check the rest.
 
 ## Promises that must not break
 - **A letter that was sent keeps opening.** Never change the format in `src/gift/link.ts`, and never rename, reuse or remove an ID in `src/gift/catalog.ts`. New entries go at the end of a list; the first entry is the default. `link.test.ts` holds a real old link.
-- **Nothing leaves the browser.** No analytics, no request to another site, no server code. Fonts and pictures are files in this repo.
+- **The letter never leaves the browser.** No request to another site, no server code. Only `src/count.ts` sends something, to our own address, and what it sends is written out there. Never add the address, the gift or anything typed to it. Fonts and pictures are files in this repo.
 - **Text is only ever text.** Never `dangerouslySetInnerHTML` or `innerHTML`. Web addresses in a letter are not clickable.
-- **The Content-Security-Policy in `vercel.json` stays strict.** `npm run preview` sends the same headers, so the browser tests find what it blocks. `style={{…}}` in React is fine; a `<style>` element or an inline script is not.
+- **The Content-Security-Policy in `deploy/headers.conf` stays strict.** `npm run preview` sends the same headers, so the browser tests find what it blocks. `style={{…}}` in React is fine; a `<style>` element or an inline script is not.
 
 ## Code
 - Strict TypeScript, no `any`.

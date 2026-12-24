@@ -8,7 +8,8 @@ const parcel = (page: Page) => page.getByTestId('parcel')
 const letter = (page: Page) => page.getByRole('region', { name: 'Your letter' })
 
 // A blocked file, a crash or a request to another site fails every test.
-test.beforeEach(({ page, baseURL }) => {
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route('**/count', (route) => route.fulfill({ status: 200, body: '' }))
   page.on('pageerror', (error) => { throw error })
   page.on('console', (message) => { if (message.type() === 'error') throw new Error(message.text()) })
   page.on('request', (request) => {
@@ -49,6 +50,21 @@ test('untie, tear and read', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Read it again' }).click()
   await expect(page.getByRole('status')).toHaveText('Touch the ribbon to untie it')
+})
+
+test('only the page and the event are counted, never the letter', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const sent: { payload: Record<string, unknown> }[] = []
+  page.on('request', (request) => { if (request.method() !== 'GET') sent.push(request.postDataJSON()) })
+  await open(page)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await expect(page.getByRole('button', { name: 'Read it again' })).toBeVisible({ timeout: 15_000 })
+  const always = {
+    website: 'test-site', hostname: 'localhost', language: expect.any(String), screen: expect.stringMatching(/^\d+x\d+$/),
+    title: '', url: '/open', referrer: '',
+  }
+  // Exact, so that a new field has to be added here on purpose.
+  expect(sent).toEqual([{ type: 'event', payload: always }, { type: 'event', payload: { ...always, name: 'unwrapped' } }])
 })
 
 test('unwrap it for me works with the keyboard', async ({ page }) => {
