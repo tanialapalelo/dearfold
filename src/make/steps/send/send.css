@@ -1,0 +1,19 @@
+.send-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.send-gift { width: min(60vw, 240px); margin: 0 auto; }
+.send-gift .wrapped-gift { width: 100%; }
+.send-tools { display: grid; gap: 12px; min-width: 0; }
+.send-field { display: grid; gap: 4px; min-width: 0; }
+.send-label { font-weight: 700; }
+.send-field textarea {
+  width: 100%; min-width: 0; padding: 10px 14px; border-radius: 18px; resize: none;
+  border: 2px solid var(--line); background: var(--milk); color: var(--ink); font: inherit; overflow-wrap: anywhere;
+}
+.send-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.send-row .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.send-help { min-height: 1.5em; margin: 0; font-size: 14px; color: var(--berry); font-weight: 700; }
+.send-broken { padding: 16px; border-radius: 18px; background: var(--milk); }
+
+@media (min-width: 760px) {
+  .send-step { grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 32px; }
+  .send-gift { width: 100%; }
+}
