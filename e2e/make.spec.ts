@@ -25,6 +25,13 @@ test('the first step opens, and Next and Back move between steps', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Write your letter')
 })
 
+test('the first step says that visits are counted, and what is not', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('We count visits, without cookies. What you write is never sent to us.')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText('We count visits')).toHaveCount(0)
+})
+
 test('an empty letter stops at step 2 and says why', async ({ page }) => {
   await page.goto('/#send')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Write your letter')

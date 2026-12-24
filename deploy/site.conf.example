@@ -6,6 +6,10 @@
 #   <app-port>    DEARFOLD_PORT, 3050 unless changed
 #   <umami-port>  the local port of Umami. Without Umami, leave that location out
 
+# Counts from one visitor: one every 2 seconds, and 10 at once. A visit needs 2
+# or 3. This line has to stay outside `server`.
+limit_req_zone $binary_remote_addr zone=dearfold_count:1m rate=30r/m;
+
 server {
     listen 80;
     listen [::]:80;
@@ -22,13 +26,17 @@ server {
     ssl_certificate_key <cert>.key;
 
     # Behind a proxy such as Cloudflare, also set $remote_addr to the visitor
-    # here (real_ip_header). Umami needs it to tell visitors apart.
+    # here (real_ip_header, and set_real_ip_from for the addresses of the proxy
+    # only). Umami needs it to tell visitors apart, and so does the limit on
+    # /count: without it, all visitors share one limit.
 
     # The browser sends its counts to this site, and they are passed on from here.
     # Only this one path of Umami can be reached.
     location = /count {
         limit_except POST { deny all; }
         client_max_body_size 2k;
+        limit_req zone=dearfold_count burst=10 nodelay;
+        limit_req_status 429;
         proxy_pass http://127.0.0.1:<umami-port>/api/send;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;

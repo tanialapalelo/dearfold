@@ -19,3 +19,10 @@ CLAUDE.local.md
 .superpowers/
 .lavish/
 dist-e2e/
+
+# secrets, never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key

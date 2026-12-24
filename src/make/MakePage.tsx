@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSky } from '../art/useSky'
+import { COUNTS } from '../count'
 import { clearDraft, loadDraft, saveDraft } from '../gift/draft'
 import { emptyGift, type Gift } from '../gift/types'
 import { reachableStep, STEPS } from './steps'
@@ -58,6 +59,7 @@ export function MakePage() {
       <main className={`step step-${step.id}`}>
         <h1 ref={title} tabIndex={-1}>{step.title}</h1>
         <step.Screen gift={gift} update={update} />
+        {COUNTS && at === 0 && <p className="note visits">We count visits, without cookies. What you write is never sent to us.</p>}
       </main>
       <footer className="bar">
         {at > 0 && <button type="button" className="button" onClick={() => go(at - 1)}>Back</button>}
