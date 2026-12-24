@@ -88,6 +88,7 @@ With "reduce motion" on, untying and tearing are short fades. The letter is real
 - No outside requests. Visits are counted in our own Umami, through our own address: the page (`/` or `/open`), "sent", "unwrapped", browser, language, screen size and rough location. Never the letter, the names, the link or its data, and Umami's script is not loaded. Fonts and stickers are served from our own site.
 - Link previews are the same for every letter and hold no names.
 - The receiver page has a quiet line: "Written by whoever sent you this link. Dearfold never asks for passwords or money."
+- When visits are counted, the first step says so, and the receiver page does once the letter is read.
 - Known limits, stated on the site: the link is not encrypted, it stays in browser history, and a sent letter cannot be taken back.
 - CI has secret scanning and a dependency check. Inspiration is credited by link in `CREDITS.md`; no art, lettering, prompt text or code is copied from other creators. Only openly licensed fonts (OFL) and stickers (Microsoft Fluent Emoji, MIT), listed in `CREDITS.md`.
 

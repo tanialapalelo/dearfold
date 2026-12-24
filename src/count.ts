@@ -5,6 +5,9 @@
  */
 const WEBSITE: string = import.meta.env.VITE_UMAMI_WEBSITE_ID ?? ''
 
+/** False without Umami. Then nothing is counted, and the pages say nothing about it. */
+export const COUNTS = WEBSITE !== ''
+
 export type Page = '/' | '/open'
 export type CountedEvent = 'unwrapped' | 'sent'
 
@@ -26,7 +29,7 @@ export function countBody(website: string, page: Page, event?: CountedEvent) {
 }
 
 export function count(page: Page, event?: CountedEvent): void {
-  if (!WEBSITE || navigator.doNotTrack === '1') return
+  if (!COUNTS || navigator.doNotTrack === '1') return
   void fetch('/count', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

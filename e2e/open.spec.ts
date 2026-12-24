@@ -18,6 +18,14 @@ test.beforeEach(async ({ page, baseURL }) => {
   })
 })
 
+test('once the letter is read, it says that visits are counted and the letter is not seen', async ({ page }) => {
+  await open(page)
+  await expect(page.getByText(/We count visits/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await page.getByRole('button', { name: 'Show it all' }).click({ timeout: 20_000 })
+  await expect(page.getByText('We count visits, without cookies, and never see the letter.')).toBeVisible()
+})
+
 test('untie, tear and read', async ({ page }) => {
   await open(page)
   await expect(page.getByRole('heading', { name: 'You have a letter' })).toBeVisible()

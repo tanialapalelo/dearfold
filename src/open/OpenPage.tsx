@@ -5,7 +5,7 @@ import { Parcel } from '../art/parcel'
 import { Sheet } from '../art/Sheet'
 import { useSky } from '../art/useSky'
 import { Tag } from '../art/Tag'
-import { count } from '../count'
+import { count, COUNTS } from '../count'
 import { decodeGift } from '../gift/link'
 import type { Gift } from '../gift/types'
 import { chime, isMuted, rip, setMuted, swish, wakeSound } from './sound'
@@ -199,7 +199,10 @@ function Unwrap({ gift }: { gift: Gift }) {
             </>
           )}
         </div>
-        <p className="note">Written by whoever sent you this link. Dearfold never asks for passwords or money.</p>
+        <p className="note">
+          Written by whoever sent you this link. Dearfold never asks for passwords or money.
+          {COUNTS && phase === 'read' && ' We count visits, without cookies, and never see the letter.'}
+        </p>
       </footer>
       <canvas ref={canvas} className="air" aria-hidden="true" />
     </div>
