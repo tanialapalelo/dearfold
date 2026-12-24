@@ -94,13 +94,14 @@ export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
 
 export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.stickers)
 
-export const PAPERS: Choice[] = [
-  { id: 'mega', name: 'Mega mendung' },
-  { id: 'silk', name: 'Checked silk' },
-  { id: 'pine', name: 'Pine' },
-  { id: 'candy', name: 'Candy stripe' },
-  { id: 'kraft', name: 'Kraft' },
-  { id: 'snow', name: 'Snow' },
+/** `sky` is the color of the whole page around a gift in this paper. */
+export const PAPERS: (Choice & { sky: string })[] = [
+  { id: 'mega', name: 'Mega mendung', sky: '#fbeab4' },
+  { id: 'silk', name: 'Checked silk', sky: '#e7dff7' },
+  { id: 'pine', name: 'Pine', sky: '#fbe0e2' },
+  { id: 'candy', name: 'Candy stripe', sky: '#d8eee0' },
+  { id: 'kraft', name: 'Kraft', sky: '#dfe9cd' },
+  { id: 'snow', name: 'Snow', sky: '#fde4cf' },
 ]
 
 export const RIBBONS: Choice[] = [

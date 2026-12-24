@@ -72,6 +72,8 @@ With "reduce motion" on, untying and tearing are short fades. The letter is real
 
 ## Feel
 - Soft and airy, for anyone to send to anyone. Butter yellow behind everything with our own mega mendung clouds in cream, milk-white pages and buttons, berry for words and the main button. Pastels on the papers and cards. Round pill buttons, faint warm shadows, nothing dark or heavy. Headings in Borel, everything else in Quicksand. Use the variables in `src/styles.css`. This look is our own.
+- Every paper has its own `sky`: `useSky(gift.paper)` colours the whole page, on both pages, and it changes at once when another paper is picked. Berry text is readable on each of them.
+- Large lettering is part of the picture. On a wide screen "You have" and "a letter" stand large on both sides of the gift. Every card except the blank one has a greeting.
 - The pictures in `docs/screens/` show what goes where. Their colours and lettering are from before: follow this section and the receiver page instead.
 - Papers: mega mendung (first), silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow. No kawung or parang: both appear in lists of patterns once reserved for royalty.
 - The tag hangs on a string and swings.

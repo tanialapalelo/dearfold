@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useSky } from '../art/useSky'
 import { clearDraft, loadDraft, saveDraft } from '../gift/draft'
 import { emptyGift, type Gift } from '../gift/types'
 import { reachableStep, STEPS } from './steps'
@@ -19,6 +20,8 @@ export function MakePage() {
   const at = reachableStep(hash, gift)
   const step = STEPS[at]!
   const missing = step.missing?.(gift) ?? null
+
+  useSky(gift.paper)
 
   const update = (change: Partial<Gift>) => {
     const next = { ...gift, ...change }

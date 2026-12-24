@@ -3,6 +3,7 @@ import { CardArt } from '../art/CardArt'
 import { PaperLining } from '../art/PaperSwatch'
 import { Parcel } from '../art/parcel'
 import { Sheet } from '../art/Sheet'
+import { useSky } from '../art/useSky'
 import { Tag } from '../art/Tag'
 import { count } from '../count'
 import { decodeGift } from '../gift/link'
@@ -51,6 +52,7 @@ function Unwrap({ gift }: { gift: Gift }) {
   const parcel = useRef<Parcel>(null)
   const helper = useRef(0)
   const quiet = useRef(muted)
+  useSky(gift.paper)
 
   useEffect(() => {
     quiet.current = muted
@@ -167,7 +169,7 @@ function Unwrap({ gift }: { gift: Gift }) {
         </button>
       </header>
       <main className="stage">
-        <h1 className={wrapped ? 'headline' : 'headline away'}>You have a letter</h1>
+        <h1 className={wrapped ? 'headline' : 'headline away'}><span>You have</span> <span>a letter</span></h1>
         <div className="table">
           <Book gift={gift} open={open} alive={phase === 'paper' || phase === 'card'} closedSize={wrapped || phase === 'card'}>
             <div ref={page} className="page-scroll" tabIndex={open ? 0 : -1} role="region" aria-label="Your letter" aria-hidden={!open}>
