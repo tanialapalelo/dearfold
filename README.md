@@ -2,7 +2,7 @@
 
 Write a letter, wrap it like a gift and send it as a link. The person who gets it unties the ribbon and tears the paper to read it.
 
-![A gift in mega mendung paper with a gold ribbon](docs/screens/arrive-computer.jpg)
+![Mega mendung wrapping paper being torn off a Christmas card](docs/tearing.jpg)
 
 ## How it works
 - The whole gift is in the link, after the `#`. Browsers do not send that part to a server, so nobody but the people holding the link can read the letter.

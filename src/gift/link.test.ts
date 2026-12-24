@@ -67,7 +67,7 @@ describe('a gift in a link', () => {
       '1.JY5BbsQgDEWvYrF2RzMpGtF1u5lFT5DJgjRWQhMgwiDE7Ws6G3_7Wfb_ozpdIFaovsgmaLHgMzzDA3Y6M-TNhd2FFewcSx8Jqg' +
       'uZElSCuaRAyz_8iXF3xGDDAjZTZ16GVm27wAO2eHbmGFo3obAw_BbOYBmqTf5ol276TSk1-NyS4-wtSxBPEsyWFFNv5qOIjKN62S' +
       'm8a9RXg_cB3256wlHlRIIHY_D9Y0Cj0UyCRyX-AfiI9WgKb-aKWl9xkDMte-Vptf19rFLXeCwi1fLmRL1jSR2LtK8qkaY_'
-    expect(decodeGift(old)).toEqual(sampleGift)
+    expect(decodeGift(old)).toEqual({ ...sampleGift, ribbonColor: 'gold', tape: 'washi' })
   })
 
   it('draws the default for an ID it does not know', () => {

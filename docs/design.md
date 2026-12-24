@@ -31,7 +31,7 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 | Font, ink | ID of one of 8 fonts, one of 5 inks |
 | Stickers | Up to 20: sticker ID, x, y, size, rotation |
 | Added text | Up to 5: up to 60 characters, x, y, size, rotation; uses the letter's font and ink |
-| Paper, ribbon, ribbon colour, tape | IDs: 6 papers; bow, flat band, twine, none; 5 colours; tape clear, red or washi |
+| Paper, ribbon, ribbon colour, tape | IDs: 6 papers; bow, flat band, twine, none; 6 colours; tape clear, red or washi |
 | Inside print | Up to 24 characters, printed over and over on the inside of the wrapping paper. May be empty |
 | Tag | For and From, up to 30 characters each. Either may be empty |
 
@@ -62,20 +62,23 @@ A step indicator is on top; Back and Next are at the bottom, within thumb reach.
 If copying is blocked, the text is selected and the page says to copy it by hand. There are no submitted forms and no email-only links.
 
 ## The receiver
-1. "You have a letter", the wrapped gift, the tag. Sound starts only after a first touch; the mute button is always visible and remembered.
-2. Touch the ribbon: the bow loosens, the ends slide off (about 1.2 s). With ribbon "none" this step is skipped.
-3. Tap or drag on the paper: the piece under the finger rips off with a ragged white edge, flips and falls, showing the words printed inside. The hole shows a shadow and the card below. When about 70% is gone, the rest falls by itself.
+1. "You have a letter", the wrapped gift, the tag. It stirs from time to time until it is touched. Sound starts only after a first touch; the mute button is always visible and remembered.
+2. Touch the ribbon: one loop after the other is pulled through, then the ribbon falls like cloth (about a second). With ribbon "none" this step is skipped.
+3. Tap or drag on the paper: a strip follows the finger, folds over and shows the words printed inside. It comes off with a ragged white edge and drifts down. A tap tears a strip by itself. The hole shows a shadow and the card below. When more than half is gone, the rest falls by itself.
 4. "Unwrap it for me" does steps 2 and 3 by itself and is always available. It is also the keyboard and screen-reader way.
 5. The card front shows, then opens like a book. The letter writes itself, with "Show it all" to skip. The open card can be turned a little by dragging. "Read it again" and "Write one back" follow.
 
 With "reduce motion" on, untying and tearing are short fades. The letter is real text that a screen reader can read.
 
 ## Feel
-- An indigo table under a lamp, rice-paper white text and fields, one red for the main button, turmeric for the current step, serif headings. This look is our own.
+- Soft and airy, for anyone to send to anyone. Butter yellow behind everything with our own mega mendung clouds in cream, milk-white pages and buttons, berry for words and the main button. Pastels on the papers and cards. Round pill buttons, faint warm shadows, nothing dark or heavy. Headings in Borel, everything else in Quicksand. Use the variables in `src/styles.css`. This look is our own.
+- Every paper has its own `sky`: `useSky(gift.paper)` colours the whole page, on both pages, and it changes at once when another paper is picked. Berry text is readable on each of them.
+- Large lettering is part of the picture. On a wide screen "You have" and "a letter" stand large on both sides of the gift. Every card except the blank one has a greeting.
+- The pictures in `docs/screens/` show what goes where. Their colours and lettering are from before: follow this section and the receiver page instead.
 - Papers: mega mendung (first), silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow. No kawung or parang: both appear in lists of patterns once reserved for royalty.
 - The tag hangs on a string and swings.
-- Paper is printed pattern plus grain, creases and soft light. Ribbon is satin: a moving sheen and a shadow on the paper.
-- Paper and tearing are drawn on a canvas. Pieces are an uneven net made from the gift's data, so a preview tears like the real thing.
+- Paper is printed pattern plus grain, creases and soft light. Ribbon is slim and drawn flat (`src/art/fabric.ts`): one color, a darker inside, a fine line along each edge, open loops that the paper shows through. No shine and no computed light.
+- Paper and tearing are drawn on a canvas. Every strip has its own shape; nothing is cut in advance until the last pieces fall.
 - Sounds (rip, ribbon, reveal) are generated in the browser, so there are no audio files or licences.
 - Works on current Safari, Chrome and Firefox, phone and desktop, and must open inside the Instagram and WhatsApp browsers. If sound, sharing or copying is missing there, the rest still works. Never scrolls sideways.
 

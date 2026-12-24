@@ -3,11 +3,13 @@ import { CardArt } from '../art/CardArt'
 import { PaperLining } from '../art/PaperSwatch'
 import { Parcel } from '../art/parcel'
 import { Sheet } from '../art/Sheet'
+import { useSky } from '../art/useSky'
 import { Tag } from '../art/Tag'
 import { count } from '../count'
 import { decodeGift } from '../gift/link'
 import type { Gift } from '../gift/types'
 import { chime, isMuted, rip, setMuted, swish, wakeSound } from './sound'
+import { writingTimes } from './writing'
 
 type Phase = 'tied' | 'paper' | 'card' | 'writing' | 'read'
 
@@ -43,12 +45,14 @@ function Unwrap({ gift }: { gift: Gift }) {
   const [phase, setPhase] = useState<Phase>(gift.ribbon === 'none' ? 'paper' : 'tied')
   const [muted, setMutedState] = useState(isMuted)
   const [shown, setShown] = useState(0)
+  const [stirs, setStirs] = useState(0)
   const canvas = useRef<HTMLCanvasElement>(null)
   const paper = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const parcel = useRef<Parcel>(null)
   const helper = useRef(0)
   const quiet = useRef(muted)
+  useSky(gift.paper)
 
   useEffect(() => {
     quiet.current = muted
@@ -64,9 +68,12 @@ function Unwrap({ gift }: { gift: Gift }) {
           if (!quiet.current) swish()
           setPhase('paper')
         },
-        torn: () => {
-          if (!quiet.current) rip()
+        tearing: () => {
+          if (quiet.current) return
+          rip()
+          navigator.vibrate?.(7)
         },
+        nudged: () => setStirs((n) => n + 1),
         opened: () => {
           clearInterval(helper.current)
           if (!quiet.current) chime()
@@ -82,12 +89,14 @@ function Unwrap({ gift }: { gift: Gift }) {
       p.layout(innerWidth, innerHeight, { x: box.left, y: box.top, width: box.width })
     }
     layout()
-    p.shine()
     // The words inside the paper need their font before they are printed.
     void document.fonts.load('19px "Nanum Pen Script"').then(() => live && layout(), () => undefined)
     addEventListener('resize', layout)
+    // Until it is touched, it moves a little from time to time.
+    const stirring = setInterval(() => p.stir(), 4200)
     return () => {
       live = false
+      clearInterval(stirring)
       removeEventListener('resize', layout)
       clearInterval(helper.current)
       p.destroy()
@@ -104,33 +113,37 @@ function Unwrap({ gift }: { gift: Gift }) {
   useEffect(() => {
     if (phase !== 'writing') return
     page.current?.focus({ preventScroll: true })
-    const length = gift.letter.length
-    const perSecond = Math.max(38, length / 9)
+    const times = writingTimes(gift.letter)
     const start = performance.now() + 1500
+    let count = 0
     let frame = requestAnimationFrame(function write(now) {
-      const count = Math.max(0, Math.floor(((now - start) / 1000) * perSecond))
+      while (count < times.length && now - start > times[count]!) count++
       setShown(count)
-      if (count >= length) setPhase('read')
+      if (count >= times.length) setPhase('read')
       else frame = requestAnimationFrame(write)
     })
     return () => cancelAnimationFrame(frame)
   }, [phase, gift])
 
-  const touch = (event: PointerEvent) => {
+  const press = (event: PointerEvent) => {
     wakeSound()
     const p = parcel.current!
-    if (p.tied) p.untie()
-    else if (event.type === 'pointerdown' || event.buttons > 0) {
-      const steps = event.type === 'pointermove' ? event.nativeEvent.getCoalescedEvents?.() ?? [] : []
-      for (const e of steps.length ? steps : [event]) p.tearAt(e.clientX, e.clientY)
-    }
+    if (p.tied) return p.untie()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    p.grab(event.clientX, event.clientY)
+  }
+
+  const drag = (event: PointerEvent) => {
+    if (event.buttons === 0 || parcel.current!.tied) return
+    const steps = event.nativeEvent.getCoalescedEvents?.() ?? []
+    for (const e of steps.length ? steps : [event]) parcel.current!.pull(e.clientX, e.clientY)
   }
 
   const unwrapForMe = () => {
     wakeSound()
     parcel.current!.untie()
     clearInterval(helper.current)
-    helper.current = window.setInterval(() => parcel.current!.tearNext(), 75)
+    helper.current = window.setInterval(() => parcel.current!.tearNext(), 190)
   }
 
   const again = () => {
@@ -155,18 +168,17 @@ function Unwrap({ gift }: { gift: Gift }) {
         </button>
       </header>
       <main className="stage">
-        <h1 className={wrapped ? 'headline' : 'headline away'}>You have a letter</h1>
+        <h1 className={wrapped ? 'headline' : 'headline away'}><span>You have</span> <span>a letter</span></h1>
         <div className="table">
-          <Book gift={gift} open={open} closedSize={wrapped || phase === 'card'}>
+          <Book gift={gift} open={open} alive={phase === 'paper' || phase === 'card'} closedSize={wrapped || phase === 'card'}>
             <div ref={page} className="page-scroll" tabIndex={open ? 0 : -1} role="region" aria-label="Your letter" aria-hidden={!open}>
               <Sheet gift={gift} shown={phase === 'read' ? undefined : shown} />
             </div>
           </Book>
           {wrapped && (
-            <div ref={paper} className="paper-touch" data-testid="parcel" data-phase={phase} onPointerDown={touch} onPointerMove={(e) => {
-              if (e.buttons > 0 && !parcel.current!.tied) touch(e)
-            }}>
-              <Tag key={round} gift={gift} dropped={phase === 'paper' && gift.ribbon !== 'none'} />
+            <div ref={paper} className="paper-touch" data-testid="parcel" data-phase={phase} onPointerDown={press} onPointerMove={drag}
+              onPointerUp={() => parcel.current!.letGo()} onPointerCancel={() => parcel.current!.letGo()}>
+              <Tag key={round} gift={gift} stirs={stirs} dropped={phase === 'paper' && gift.ribbon !== 'none'} />
             </div>
           )}
           {!wrapped && <div ref={paper} className="paper-touch gone" />}
@@ -195,7 +207,7 @@ function Unwrap({ gift }: { gift: Gift }) {
 }
 
 /** The card. Its cover turns like a page, and the open card tilts a little when dragged. */
-function Book({ gift, open, closedSize, children }: { gift: Gift; open: boolean; closedSize: boolean; children: React.ReactNode }) {
+function Book({ gift, open, alive, closedSize, children }: { gift: Gift; open: boolean; alive: boolean; closedSize: boolean; children: React.ReactNode }) {
   const tilt = useRef<HTMLDivElement>(null)
   const from = useRef<{ x: number; y: number } | null>(null)
 
@@ -228,7 +240,7 @@ function Book({ gift, open, closedSize, children }: { gift: Gift; open: boolean;
       <div ref={tilt} className="book-tilt">
         <div className="page">{children}</div>
         <div className="cover">
-          <div className="cover-front"><CardArt id={gift.card} label="The front of your card" /></div>
+          <div className="cover-front"><CardArt id={gift.card} label="The front of your card" alive={alive} /></div>
           <div className="cover-back"><PaperLining id={gift.paper} /></div>
         </div>
       </div>

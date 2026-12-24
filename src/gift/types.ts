@@ -58,7 +58,7 @@ export const emptyGift = (): Gift => ({
   texts: [],
   paper: 'mega',
   ribbon: 'bow',
-  ribbonColor: 'gold',
+  ribbonColor: 'berry',
   tape: 'clear',
   inside: '',
   to: '',

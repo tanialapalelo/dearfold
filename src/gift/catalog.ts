@@ -94,13 +94,14 @@ export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
 
 export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.stickers)
 
-export const PAPERS: Choice[] = [
-  { id: 'mega', name: 'Mega mendung' },
-  { id: 'silk', name: 'Checked silk' },
-  { id: 'pine', name: 'Pine' },
-  { id: 'candy', name: 'Candy stripe' },
-  { id: 'kraft', name: 'Kraft' },
-  { id: 'snow', name: 'Snow' },
+/** `sky` is the color of the whole page around a gift in this paper. */
+export const PAPERS: (Choice & { sky: string })[] = [
+  { id: 'mega', name: 'Mega mendung', sky: '#fbeab4' },
+  { id: 'silk', name: 'Checked silk', sky: '#e7dff7' },
+  { id: 'pine', name: 'Pine', sky: '#fbe0e2' },
+  { id: 'candy', name: 'Candy stripe', sky: '#d8eee0' },
+  { id: 'kraft', name: 'Kraft', sky: '#dfe9cd' },
+  { id: 'snow', name: 'Snow', sky: '#fde4cf' },
 ]
 
 export const RIBBONS: Choice[] = [
@@ -110,13 +111,14 @@ export const RIBBONS: Choice[] = [
   { id: 'none', name: 'None' },
 ]
 
-/** From the shadow in a fold to the brightest sheen. */
+/** The shadow in a fold, the ribbon itself, and its stitches. */
 export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string })[] = [
-  { id: 'gold', name: 'Gold', dark: '#87560f', base: '#d79a2f', light: '#fbe0a0' },
-  { id: 'red', name: 'Red', dark: '#7d0f1b', base: '#c22c3b', light: '#f08a8e' },
-  { id: 'green', name: 'Green', dark: '#143026', base: '#2f6650', light: '#8dbba4' },
-  { id: 'cream', name: 'Cream', dark: '#b3a283', base: '#eee2c8', light: '#ffffff' },
-  { id: 'blue', name: 'Blue', dark: '#22305f', base: '#4a62ab', light: '#aebde8' },
+  { id: 'berry', name: 'Berry', dark: '#9c3558', base: '#dd7693', light: '#ffd9e2' },
+  { id: 'cream', name: 'Cream', dark: '#b89f86', base: '#f3e6d3', light: '#fffdf8' },
+  { id: 'gold', name: 'Gold', dark: '#a77b35', base: '#e6bf74', light: '#fff0cd' },
+  { id: 'red', name: 'Red', dark: '#8a1d36', base: '#cc4359', light: '#f7a9b0' },
+  { id: 'green', name: 'Green', dark: '#4b7d68', base: '#8dbba5', light: '#daf0e4' },
+  { id: 'blue', name: 'Blue', dark: '#4f6fa8', base: '#8fb0df', light: '#dfecfb' },
 ]
 
 export const TAPES: Choice[] = [
