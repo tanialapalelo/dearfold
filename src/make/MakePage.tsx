@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { clearDraft, loadDraft, saveDraft } from '../gift/draft'
+import { emptyGift, type Gift } from '../gift/types'
+import { reachableStep, STEPS } from './steps'
+
+export function MakePage() {
+  const [gift, setGift] = useState<Gift>(loadDraft)
+  const [saved, setSaved] = useState(true)
+  const asking = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  // The step is in the address, so the Back button of the browser works too.
+  const hash = useSyncExternalStore(
+    (changed) => {
+      addEventListener('hashchange', changed)
+      return () => removeEventListener('hashchange', changed)
+    },
+    () => location.hash.slice(1),
+  )
+  const at = reachableStep(hash, gift)
+  const step = STEPS[at]!
+  const missing = step.missing?.(gift) ?? null
+
+  const update = (change: Partial<Gift>) => {
+    const next = { ...gift, ...change }
+    setGift(next)
+    setSaved(saveDraft(next))
+  }
+
+  const go = (index: number) => {
+    location.assign(`#${STEPS[index]!.id}`)
+  }
+
+  useEffect(() => {
+    scrollTo(0, 0)
+    if (hash) title.current?.focus({ preventScroll: true })
+  }, [at, hash])
+
+  return (
+    <div className="make-page">
+      <header className="top">
+        <a className="logo" href="/">Dearfold</a>
+        <nav aria-label="Steps">
+          <ol className="steps">
+            {STEPS.map((s, i) => (
+              <li key={s.id}>
+                <button type="button" aria-current={i === at ? 'step' : undefined}
+                  disabled={reachableStep(s.id, gift) !== i} onClick={() => go(i)}>
+                  {s.name}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </header>
+      <main className={`step step-${step.id}`}>
+        <h1 ref={title} tabIndex={-1}>{step.title}</h1>
+        <step.Screen gift={gift} update={update} />
+      </main>
+      <footer className="bar">
+        {at > 0 && <button type="button" className="button" onClick={() => go(at - 1)}>Back</button>}
+        <button type="button" className="quiet" onClick={() => asking.current?.showModal()}>Start over</button>
+        <p className="bar-note" role="status">
+          {missing ?? (saved ? '' : 'This browser can’t keep a draft. Finish before you close the page.')}
+        </p>
+        {at < STEPS.length - 1 && (
+          <button type="button" className="button red next" disabled={missing !== null} onClick={() => go(at + 1)}>Next</button>
+        )}
+      </footer>
+      <dialog ref={asking} aria-labelledby="start-over">
+        <h2 id="start-over">Start over?</h2>
+        <p>Your letter and everything on it will be deleted from this browser.</p>
+        <div className="choices">
+          <button type="button" className="button" onClick={() => asking.current?.close()}>Keep it</button>
+          <button type="button" className="button red" onClick={() => {
+            clearDraft()
+            setGift(emptyGift())
+            asking.current?.close()
+            go(0)
+          }}>Delete it</button>
+        </div>
+      </dialog>
+    </div>
+  )
+}

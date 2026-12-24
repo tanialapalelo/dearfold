@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test'
+import { encodeGift } from '../src/gift/link'
+import { sampleGift } from '../src/gift/sample'
+import type { Gift } from '../src/gift/types'
+
+const open = (page: Page, change: Partial<Gift> = {}) => page.goto(`/open#${encodeGift({ ...sampleGift, ...change })}`)
+const parcel = (page: Page) => page.getByTestId('parcel')
+const letter = (page: Page) => page.getByRole('region', { name: 'Your letter' })
+
+// A blocked file, a crash or a request to another site fails every test.
+test.beforeEach(({ page, baseURL }) => {
+  page.on('pageerror', (error) => { throw error })
+  page.on('console', (message) => { if (message.type() === 'error') throw new Error(message.text()) })
+  page.on('request', (request) => {
+    if (!request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url())) throw new Error(`outside request: ${request.url()}`)
+    if (request.url().includes('#') || request.url().includes(encodeGift(sampleGift).slice(2, 30))) throw new Error('the letter was sent')
+  })
+})
+
+test('untie, tear and read', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('heading', { name: 'You have a letter' })).toBeVisible()
+  await expect(page.getByText('for you')).toBeVisible()
+  // The tag lies on the paper, not behind it.
+  expect(await page.getByText('for you').evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect()
+    return Number(getComputedStyle(el.closest('.paper-touch')!).zIndex) > Number(getComputedStyle(document.querySelector('.air')!).zIndex)
+      && el.closest('.tag')!.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+  })).toBe(true)
+  await expect(page.getByRole('status')).toHaveText('Touch the ribbon to untie it')
+
+  await parcel(page).click({ position: { x: 100, y: 100 } })
+  await expect(page.getByRole('status')).toContainText('Tear the paper')
+
+  await page.waitForTimeout(900)
+  const box = (await parcel(page).boundingBox())!
+  for (let row = 0; row < 9 && (await parcel(page).isVisible()); row++) {
+    const y = box.y + (box.height * (row + 0.5)) / 9
+    await page.mouse.move(box.x + 6, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 6, y, { steps: 14 })
+    await page.mouse.up()
+  }
+  await expect(letter(page)).toContainText('burned the cookies', { timeout: 8000 })
+  await page.getByRole('button', { name: 'Show it all' }).click()
+  await expect(letter(page).getByAltText('Cookie')).toBeVisible()
+  await expect(letter(page).locator('.decorations')).toHaveCSS('opacity', '1')
+  await expect(page.getByRole('link', { name: 'Write one back' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Read it again' }).click()
+  await expect(page.getByRole('status')).toHaveText('Touch the ribbon to untie it')
+})
+
+test('unwrap it for me works with the keyboard', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Read it again' })).toBeVisible({ timeout: 25_000 })
+  await expect(letter(page)).toContainText('burned the cookies')
+})
+
+test('a gift without a ribbon can be torn at once', async ({ page }) => {
+  await open(page, { ribbon: 'none', to: '', from: '' })
+  await expect(page.getByRole('status')).toContainText('Tear the paper')
+})
+
+test('a broken link says what to do', async ({ page }) => {
+  await page.goto(`/open#${encodeGift(sampleGift).slice(0, 80)}`)
+  await expect(page.getByRole('heading', { name: 'This letter didn’t arrive whole' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Write a letter' })).toBeVisible()
+})
+
+test('a letter is only ever text', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, { letter: '<img src=x onerror=alert(1)> https://example.com', texts: [{ text: '<b>hi</b>', x: 100, y: 300, size: 20, turn: 0 }] })
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await expect(letter(page)).toContainText('<img src=x onerror=alert(1)> https://example.com', { timeout: 15_000 })
+  await expect(letter(page)).toContainText('<b>hi</b>')
+  expect(await letter(page).locator('a, b').count()).toBe(0)
+})
+
+test('nothing scrolls sideways', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, { letter: 'W'.repeat(1000), to: 'W'.repeat(30), from: 'W'.repeat(30) })
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  expect(await sideways()).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await expect(page.getByRole('button', { name: 'Read it again' })).toBeVisible({ timeout: 15_000 })
+  expect(await sideways()).toBeLessThanOrEqual(0)
+})
+
+test('mute is remembered', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Sound on' }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible()
+})

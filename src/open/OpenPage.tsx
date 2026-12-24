@@ -1,0 +1,235 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
+import { CardArt } from '../art/CardArt'
+import { PaperLining } from '../art/PaperSwatch'
+import { Parcel } from '../art/parcel'
+import { Sheet } from '../art/Sheet'
+import { Tag } from '../art/Tag'
+import { decodeGift } from '../gift/link'
+import type { Gift } from '../gift/types'
+import { chime, isMuted, rip, setMuted, swish, wakeSound } from './sound'
+
+type Phase = 'tied' | 'paper' | 'card' | 'writing' | 'read'
+
+const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function OpenPage() {
+  const hash = useSyncExternalStore(
+    (changed) => {
+      addEventListener('hashchange', changed)
+      return () => removeEventListener('hashchange', changed)
+    },
+    () => location.hash,
+  )
+  const gift = useMemo(() => decodeGift(hash), [hash])
+  return gift ? <Unwrap key={hash} gift={gift} /> : <Broken />
+}
+
+function Broken() {
+  return (
+    <div className="open-page">
+      <header className="top"><a className="logo" href="/">Dearfold</a></header>
+      <main className="broken">
+        <h1>This letter didn’t arrive whole</h1>
+        <p>Part of the link is missing. Ask the person who sent it to copy the link again and send it on its own.</p>
+        <a className="button" href="/">Write a letter</a>
+      </main>
+    </div>
+  )
+}
+
+function Unwrap({ gift }: { gift: Gift }) {
+  const [round, setRound] = useState(0)
+  const [phase, setPhase] = useState<Phase>(gift.ribbon === 'none' ? 'paper' : 'tied')
+  const [muted, setMutedState] = useState(isMuted)
+  const [shown, setShown] = useState(0)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const paper = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+  const parcel = useRef<Parcel>(null)
+  const helper = useRef(0)
+  const quiet = useRef(muted)
+
+  useEffect(() => {
+    quiet.current = muted
+  }, [muted])
+
+  useEffect(() => {
+    let live = true
+    const p = new Parcel(
+      canvas.current!,
+      gift,
+      {
+        untied: () => {
+          if (!quiet.current) swish()
+          setPhase('paper')
+        },
+        torn: () => {
+          if (!quiet.current) rip()
+        },
+        opened: () => {
+          clearInterval(helper.current)
+          if (!quiet.current) chime()
+          setPhase('card')
+        },
+      },
+      isCalm(),
+    )
+    parcel.current = p
+    const layout = () => {
+      const box = paper.current!.getBoundingClientRect()
+      p.layout(innerWidth, innerHeight, { x: box.left, y: box.top, width: box.width })
+    }
+    layout()
+    p.shine()
+    // The words inside the paper need their font before they are printed.
+    void document.fonts.load('19px "Nanum Pen Script"').then(() => live && layout(), () => undefined)
+    addEventListener('resize', layout)
+    return () => {
+      live = false
+      removeEventListener('resize', layout)
+      clearInterval(helper.current)
+      p.destroy()
+    }
+  }, [gift, round])
+
+  // The card shows for a moment, opens, and the letter writes itself.
+  useEffect(() => {
+    if (phase !== 'card') return
+    const timer = setTimeout(() => setPhase(isCalm() ? 'read' : 'writing'), isCalm() ? 300 : 900)
+    return () => clearTimeout(timer)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'writing') return
+    page.current?.focus({ preventScroll: true })
+    const length = gift.letter.length
+    const perSecond = Math.max(38, length / 9)
+    const start = performance.now() + 1500
+    let frame = requestAnimationFrame(function write(now) {
+      const count = Math.max(0, Math.floor(((now - start) / 1000) * perSecond))
+      setShown(count)
+      if (count >= length) setPhase('read')
+      else frame = requestAnimationFrame(write)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [phase, gift])
+
+  const touch = (event: PointerEvent) => {
+    wakeSound()
+    const p = parcel.current!
+    if (p.tied) p.untie()
+    else if (event.type === 'pointerdown' || event.buttons > 0) {
+      const steps = event.type === 'pointermove' ? event.nativeEvent.getCoalescedEvents?.() ?? [] : []
+      for (const e of steps.length ? steps : [event]) p.tearAt(e.clientX, e.clientY)
+    }
+  }
+
+  const unwrapForMe = () => {
+    wakeSound()
+    parcel.current!.untie()
+    clearInterval(helper.current)
+    helper.current = window.setInterval(() => parcel.current!.tearNext(), 75)
+  }
+
+  const again = () => {
+    setShown(0)
+    setPhase(gift.ribbon === 'none' ? 'paper' : 'tied')
+    setRound(round + 1)
+  }
+
+  const wrapped = phase === 'tied' || phase === 'paper'
+  const open = phase === 'writing' || phase === 'read'
+
+  return (
+    <div className={`open-page ${wrapped ? 'is-wrapped' : ''}`}>
+      <header className="top">
+        <a className="logo" href="/">Dearfold</a>
+        <button type="button" className="button small" aria-pressed={muted} onClick={() => {
+          wakeSound()
+          setMuted(!muted)
+          setMutedState(!muted)
+        }}>
+          {muted ? 'Sound off' : 'Sound on'}
+        </button>
+      </header>
+      <main className="stage">
+        <h1 className={wrapped ? 'headline' : 'headline away'}>You have a letter</h1>
+        <div className="table">
+          <Book gift={gift} open={open} closedSize={wrapped || phase === 'card'}>
+            <div ref={page} className="page-scroll" tabIndex={open ? 0 : -1} role="region" aria-label="Your letter" aria-hidden={!open}>
+              <Sheet gift={gift} shown={phase === 'read' ? undefined : shown} />
+            </div>
+          </Book>
+          {wrapped && (
+            <div ref={paper} className="paper-touch" data-testid="parcel" data-phase={phase} onPointerDown={touch} onPointerMove={(e) => {
+              if (e.buttons > 0 && !parcel.current!.tied) touch(e)
+            }}>
+              <Tag key={round} gift={gift} dropped={phase === 'paper' && gift.ribbon !== 'none'} />
+            </div>
+          )}
+          {!wrapped && <div ref={paper} className="paper-touch gone" />}
+        </div>
+      </main>
+      <footer className="below">
+        <p className="hint" role="status">
+          {phase === 'tied' && 'Touch the ribbon to untie it'}
+          {phase === 'paper' && 'Tear the paper: tap it, or drag across it'}
+        </p>
+        <div className="choices">
+          {wrapped && <button type="button" className="button small" onClick={unwrapForMe}>Unwrap it for me</button>}
+          {phase === 'writing' && <button type="button" className="button small" onClick={() => setPhase('read')}>Show it all</button>}
+          {phase === 'read' && (
+            <>
+              <button type="button" className="button small" onClick={again}>Read it again</button>
+              <a className="button small red" href="/">Write one back</a>
+            </>
+          )}
+        </div>
+        <p className="note">Written by whoever sent you this link. Dearfold never asks for passwords or money.</p>
+      </footer>
+      <canvas ref={canvas} className="air" aria-hidden="true" />
+    </div>
+  )
+}
+
+/** The card. Its cover turns like a page, and the open card tilts a little when dragged. */
+function Book({ gift, open, closedSize, children }: { gift: Gift; open: boolean; closedSize: boolean; children: React.ReactNode }) {
+  const tilt = useRef<HTMLDivElement>(null)
+  const from = useRef<{ x: number; y: number } | null>(null)
+
+  const turn = (x: number, y: number) => {
+    tilt.current?.style.setProperty('--tilt-y', `${x}deg`)
+    tilt.current?.style.setProperty('--tilt-x', `${y}deg`)
+  }
+  const limit = (value: number, max: number) => Math.max(-max, Math.min(max, value))
+
+  return (
+    <div className={`book${open ? ' is-open' : ''}${closedSize ? ' is-small' : ''}`}
+      onPointerDown={(e) => {
+        if (open && e.pointerType !== 'touch') from.current = { x: e.clientX, y: e.clientY }
+      }}
+      onPointerMove={(e) => {
+        if (!from.current) return
+        tilt.current?.classList.add('held')
+        turn(limit((e.clientX - from.current.x) / 9, 26), limit((from.current.y - e.clientY) / 12, 14))
+      }}
+      onPointerUp={() => {
+        from.current = null
+        tilt.current?.classList.remove('held')
+        turn(0, 0)
+      }}
+      onPointerLeave={() => {
+        from.current = null
+        tilt.current?.classList.remove('held')
+        turn(0, 0)
+      }}>
+      <div ref={tilt} className="book-tilt">
+        <div className="page">{children}</div>
+        <div className="cover">
+          <div className="cover-front"><CardArt id={gift.card} label="The front of your card" /></div>
+          <div className="cover-back"><PaperLining id={gift.paper} /></div>
+        </div>
+      </div>
+    </div>
+  )
+}
