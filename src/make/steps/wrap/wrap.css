@@ -1,0 +1,40 @@
+.wrap-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+/* On a phone the gift stays at the top while the choices scroll under it. */
+.wrap-gift {
+  position: sticky; top: 0; z-index: 1; width: 100%; padding: 6px 0 10px;
+  background: linear-gradient(var(--table) 85%, transparent);
+}
+.wrap-gift .wrapped-gift { width: min(34vw, 130px); margin: 0 auto; }
+.wrap-tools { display: grid; gap: 16px; min-width: 0; }
+.wrap-group { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.wrap-group legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.wrap-group:disabled { opacity: .45; }
+.wrap-pills, .wrap-papers { display: flex; flex-wrap: wrap; gap: 8px; }
+.wrap-choice { position: relative; cursor: pointer; }
+.wrap-group:disabled .wrap-choice { cursor: not-allowed; }
+.wrap-pill {
+  display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px;
+  border-radius: 999px; border: 3px solid transparent; background: var(--milk); font-size: 15px;
+}
+.wrap-paper { display: grid; gap: 2px; width: 64px; text-align: center; font-size: 12px; line-height: 1.2; }
+.wrap-swatch { display: block; padding: 3px; border-radius: 10px; border: 3px solid transparent; }
+.wrap-swatch .paper-swatch { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; }
+.wrap-name { overflow-wrap: anywhere; }
+.wrap-choice:has(input:checked) .wrap-pill, .wrap-choice:has(input:checked) .wrap-swatch { border-color: var(--berry); }
+.wrap-choice:has(input:checked) .wrap-pill, .wrap-choice:has(input:checked) .wrap-name { color: var(--berry); font-weight: 700; }
+.wrap-choice:has(input:checked) .wrap-name { text-decoration: underline; text-underline-offset: 3px; }
+.wrap-choice:has(input:focus-visible) .wrap-pill, .wrap-choice:has(input:focus-visible) .wrap-swatch { outline: 3px solid var(--berry); outline-offset: 2px; }
+.wrap-field { display: grid; gap: 4px; min-width: 0; }
+.wrap-label { font-weight: 700; }
+.wrap-field input {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--milk);
+}
+.wrap-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+@media (min-width: 760px) {
+  .wrap-step { grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 32px; }
+  .wrap-gift { top: 16px; background: none; padding: 0; }
+  .wrap-gift .wrapped-gift { width: 100%; }
+  .wrap-paper { width: 96px; font-size: 14px; }
+}
