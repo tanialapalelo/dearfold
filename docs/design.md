@@ -1,0 +1,92 @@
+# Dearfold: design
+
+**Dearfold.** Write a letter, gift-wrap it, send it as a link. The person who gets it unties the ribbon and tears the paper to read it. Screens: `docs/screens/`.
+
+## Goals
+1. Someone on a phone can write, wrap and share a letter in about three minutes without an account.
+2. Untying and tearing feel like handling paper.
+3. Nobody but the people holding the link can read the letter, including us.
+4. A link sent today still opens after new cards and papers are added.
+
+## Not in this version
+More than 11 cards, category filters, more than 6 papers, stickers on the wrapping, the backup gift code with its "Open your letter" box, photos, music, accounts, analytics, scheduled sending, languages other than English.
+
+## It has failed if
+A letter is lost or cannot be opened, letter text reaches a server, or the tearing looks like a fade-out.
+
+## How it is built
+- Vite, React, TypeScript. A static site on Vercel. No server code, no database, no environment variables, no secrets.
+- Two pages: `/` (the sender's five steps) and `/open` (the receiver).
+- Tests: Vitest for logic, Playwright for the whole flow at 1280×800 and 390×844.
+- npm, versions pinned, `make check` = lint, typecheck, unit tests, build, Playwright.
+- Public repo `tanialapalelo/dearfold`. Agents open pull requests; only the maintainer merges.
+
+## The gift
+One `Gift` object holds everything. The editor changes it, the link carries it, the receiver page draws it.
+
+| Part | Rule |
+|---|---|
+| Card | ID of one of 11 designs |
+| Letter | Up to 1,000 characters, line breaks kept |
+| Font, ink | ID of one of 8 fonts, one of 5 inks |
+| Stickers | Up to 20: sticker ID, x, y, size, rotation |
+| Added text | Up to 5: up to 60 characters, x, y, size, rotation; uses the letter's font and ink |
+| Paper, ribbon, ribbon colour, tape | IDs: 6 papers; bow, flat band, twine, none; 5 colours; tape clear, red or washi |
+| Inside print | Up to 24 characters, printed over and over on the inside of the wrapping paper. May be empty |
+| Tag | For and From, up to 30 characters each. Either may be empty |
+
+- **The page is one sheet.** The inside of the card is laid out at a fixed width of 360 units and scaled as a whole to the screen. Letter, stickers and added text share that sheet, so lines break in the same places and stickers stay on the same words everywhere.
+- Positions are whole numbers on that sheet.
+- Characters are counted the way browsers count them for `maxlength` (UTF-16 units), so an emoji counts as two or more.
+- Stickers and added text go on the inside of the card, around and over the letter.
+- IDs are short strings that are never reused or renamed. A well-formed but unknown ID draws the default for that part. A wrong type, range or length is an error (see The link).
+- A long letter makes the sheet taller, up to three times its normal height, and it scrolls with everything on it. Text never shrinks.
+
+## The link
+`https://<address>/open#1.<data>`
+- `1` is the format version. `<data>` is compact JSON, compressed (deflate, `fflate`), then base64url.
+- Everything is after `#`. Browsers do not send that part to the server.
+- Decoding is strict: at most 12,000 characters in, at most 32 KB out (stop while unpacking, not after), then every field's type, range and length is checked. Anything wrong shows "This letter didn't arrive whole", with the advice to ask the sender to copy the link again.
+- A test proves that the largest gift the editor allows, filled with text that compresses badly, still fits. Send also decodes its own link before showing it.
+- Over 2,000 characters, Send adds a note and still lets them send: "This is a long link. Some apps cut long links, so ask them to tell you if it doesn't open."
+
+## The sender's five steps
+A step indicator is on top; Back and Next are at the bottom, within thumb reach. Steps can be revisited. The draft saves to `localStorage` on every change; "Start over" asks first, then deletes it.
+
+1. **Card.** 6 Christmas cards, 1 each for birthday, love, thank you and just because, and a blank one. All are original cut-paper art drawn as SVG.
+2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 8 fonts, 5 inks, character counter. Next is off while the letter is empty, and says why.
+3. **Decorate.** 24 stickers in four groups (cute, food, flowers, holiday), plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
+4. **Wrap.** 6 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
+5. **Send.** The wrapped gift, the link with "Copy link", a message with "Copy message", the phone's own share menu where it exists, and "Try opening it", which opens the real receiver page in a new tab. Text says: "Anyone with this link can read the letter."
+
+If copying is blocked, the text is selected and the page says to copy it by hand. There are no submitted forms and no email-only links.
+
+## The receiver
+1. "You have a letter", the wrapped gift, the tag. Sound starts only after a first touch; the mute button is always visible and remembered.
+2. Touch the ribbon: the bow loosens, the ends slide off (about 1.2 s). With ribbon "none" this step is skipped.
+3. Tap or drag on the paper: the piece under the finger rips off with a ragged white edge, flips and falls, showing the words printed inside. The hole shows a shadow and the card below. When about 70% is gone, the rest falls by itself.
+4. "Unwrap it for me" does steps 2 and 3 by itself and is always available. It is also the keyboard and screen-reader way.
+5. The card front shows, then opens like a book. The letter writes itself, with "Show it all" to skip. The open card can be turned a little by dragging. "Read it again" and "Write one back" follow.
+
+With "reduce motion" on, untying and tearing are short fades. The letter is real text that a screen reader can read.
+
+## Feel
+- An indigo table under a lamp, rice-paper white text and fields, one red for the main button, turmeric for the current step, serif headings. This look is our own.
+- Papers: mega mendung (first), silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow. No kawung or parang: both appear in lists of patterns once reserved for royalty.
+- The tag hangs on a string and swings.
+- Paper is printed pattern plus grain, creases and soft light. Ribbon is satin: a moving sheen and a shadow on the paper.
+- Paper and tearing are drawn on a canvas. Pieces are an uneven net made from the gift's data, so a preview tears like the real thing.
+- Sounds (rip, ribbon, reveal) are generated in the browser, so there are no audio files or licences.
+- Works on current Safari, Chrome and Firefox, phone and desktop, and must open inside the Instagram and WhatsApp browsers. If sound, sharing or copying is missing there, the rest still works. Never scrolls sideways.
+
+## Security and privacy
+- Letters, names and added text are drawn as plain text only. Web addresses in a letter are not clickable. There is no way to add a link or an outside image.
+- Response headers: a strict Content-Security-Policy (own files only, no inline scripts, cannot be framed), `Referrer-Policy: no-referrer`, `nosniff`, and `noindex` on `/open`.
+- No analytics, no outside requests; fonts and stickers are served from our own site.
+- Link previews are the same for every letter and hold no names.
+- The receiver page has a quiet line: "Written by whoever sent you this link. Dearfold never asks for passwords or money."
+- Known limits, stated on the site: the link is not encrypted, it stays in browser history, and a sent letter cannot be taken back.
+- CI has secret scanning and a dependency check. Inspiration is credited by link in `CREDITS.md`; no art, lettering, prompt text or code is copied from other creators. Only openly licensed fonts (OFL) and stickers (Microsoft Fluent Emoji, MIT), listed in `CREDITS.md`.
+
+## Address
+Sent letters point at the address of this site, so that address has to stay.
