@@ -34,10 +34,13 @@ export const turn = (spot: Spot, direction: 1 | -1): Spot => ({
   turn: ((((spot.turn + direction * TURN_STEP + 180) % 360) + 360) % 360) - 180,
 })
 
-/** Where a new thing goes: near the middle, and a little elsewhere for each one that is already there. */
+/**
+ * Where a new thing goes: below most letters, and a little elsewhere for each one that is already there.
+ * A text starts in the middle, where it has the most room.
+ */
 export function startSpot(kind: Kind, count: number, height: number): Spot {
-  const x = SHEET.width / 2 + ((count % 5) - 2) * 28
-  const y = Math.min(height, SHEET.height) / 2 + ((count % 4) - 1.5) * 34
+  const x = SHEET.width / 2 + (kind === 'text' ? 0 : ((count % 5) - 2) * 28)
+  const y = Math.min(height, SHEET.height) * 0.7 + ((count % 4) - 1.5) * 34
   return keepInside({ x, y, size: FIRST_SIZE[kind], turn: 0 }, kind, height)
 }
 

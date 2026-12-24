@@ -190,3 +190,36 @@ for (const width of [320, 390, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }
+
+test('the letter and the thing on it stay in view while it is changed', async ({ page }) => {
+  await seed(page, draft())
+  await page.goto('/#decorate')
+  await tool(page, 'Add Scarf').click()
+  await tool(page, 'Bigger').click()
+  await expect(onSheet(page, 'Scarf on the letter')).toBeInViewport({ ratio: 0.99 })
+  await tool(page, 'Add text').click()
+  await page.keyboard.type('Merry Christmas')
+  await tool(page, 'Delete').hover()
+  await expect(onSheet(page, 'Text: Merry Christmas')).toBeInViewport({ ratio: 0.99 })
+})
+
+test('a long text wraps inside the sheet, here and on /open', async ({ page }) => {
+  const text = 'Merry Christmas from all of us at home, and come over soon!'
+  const link = draft({ texts: [{ text, x: 180, y: 240, size: LIMITS.textSize.max, turn: 0 }] })
+  const inside = async () => {
+    const s = (await page.locator('.sheet').boundingBox())!
+    const t = (await page.locator('.added-text').boundingBox())!
+    expect(t.x).toBeGreaterThanOrEqual(s.x)
+    expect(t.x + t.width).toBeLessThanOrEqual(s.x + s.width)
+    return t.height / s.width
+  }
+  await seed(page, link)
+  await page.goto('/#decorate')
+  await page.evaluate(() => document.fonts.ready)
+  const here = await inside()
+  await page.goto(`/open#${link}`)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await page.getByRole('button', { name: 'Show it all' }).click()
+  await expect(page.locator('.decorations.waiting')).toHaveCount(0)
+  await expect.poll(async () => Math.abs((await inside()) - here)).toBeLessThan(0.02)
+})

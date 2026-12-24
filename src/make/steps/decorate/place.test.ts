@@ -70,3 +70,7 @@ describe('canAdd', () => {
     expect(canAdd('text', LIMITS.texts)).toBe(false)
   })
 })
+
+it('starts a text in the middle, so that a long one fits', () => {
+  for (let count = 0; count < 5; count++) expect(startSpot('text', count, SHEET.height).x).toBe(SHEET.width / 2)
+})

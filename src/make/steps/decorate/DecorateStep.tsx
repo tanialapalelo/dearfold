@@ -166,19 +166,21 @@ export function DecorateStep({ gift, update }: StepProps) {
         <Sheet gift={gift} overlay={overlay} />
       </div>
       <div className="decorate-tools">
-        {STICKER_GROUPS.map((group) => (
-          <div key={group.id} role="group" aria-label={group.name} className="decorate-group">
-            <h2 className="decorate-heading" aria-hidden="true">{group.name}</h2>
-            <div className="decorate-grid">
-              {group.stickers.map((s) => (
-                <button key={s.id} type="button" className="decorate-add" aria-label={`Add ${s.name}`}
-                  disabled={tooMany('sticker')} onClick={() => addSticker(s.id)}>
-                  <Sticker id={s.id} />
-                </button>
-              ))}
+        <div className="decorate-stickers">
+          {STICKER_GROUPS.map((group) => (
+            <div key={group.id} role="group" aria-label={group.name} className="decorate-group">
+              <h2 className="decorate-heading" aria-hidden="true">{group.name}</h2>
+              <div className="decorate-grid">
+                {group.stickers.map((s) => (
+                  <button key={s.id} type="button" className="decorate-add" aria-label={`Add ${s.name}`}
+                    disabled={tooMany('sticker')} onClick={() => addSticker(s.id)}>
+                    <Sticker id={s.id} />
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
         {tooMany('sticker') && (
           <p className="note">That is {LIMITS.stickers} stickers, the most a letter can hold. Delete one to add another.</p>
         )}
@@ -199,13 +201,13 @@ export function DecorateStep({ gift, update }: StepProps) {
               </label>
             )}
             <div className="choices">
-              <button type="button" className="button" disabled={spot.size >= keepInside({ ...spot, size: 999 }, selected.kind, 0).size}
+              <button type="button" className="button small" disabled={spot.size >= keepInside({ ...spot, size: 999 }, selected.kind, 0).size}
                 onClick={() => change(selected, resize(spot, selected.kind, 1))}>Bigger</button>
-              <button type="button" className="button" disabled={spot.size <= keepInside({ ...spot, size: 0 }, selected.kind, 0).size}
+              <button type="button" className="button small" disabled={spot.size <= keepInside({ ...spot, size: 0 }, selected.kind, 0).size}
                 onClick={() => change(selected, resize(spot, selected.kind, -1))}>Smaller</button>
-              <button type="button" className="button" onClick={() => change(selected, turn(spot, -1))}>Turn left</button>
-              <button type="button" className="button" onClick={() => change(selected, turn(spot, 1))}>Turn right</button>
-              <button type="button" className="button" onClick={remove}>Delete</button>
+              <button type="button" className="button small" onClick={() => change(selected, turn(spot, -1))}>Turn left</button>
+              <button type="button" className="button small" onClick={() => change(selected, turn(spot, 1))}>Turn right</button>
+              <button type="button" className="button small" onClick={remove}>Delete</button>
             </div>
             <p className="note">Drag it on the letter, or use the arrow keys. Shift makes bigger steps.</p>
           </div>
