@@ -2,10 +2,14 @@
 /* Same box and line breaking as `.letter-text`, so a letter wraps the same way on /open. */
 .letter-step-field {
   display: block; width: 100%; padding: 0; border: 0; margin: 0; resize: none; overflow: hidden;
-  background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; outline: none;
+  background: transparent; white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* The sheet shows the focus, so the field needs no frame of its own. */
+.letter-step-field:focus-visible { outline: none; }
+/* The line being typed stays above the buttons at the bottom. */
+html:has(.letter-step) { scroll-padding-bottom: 130px; }
 .letter-step-field::placeholder { color: var(--soft); opacity: .8; }
-.sheet:has(.letter-step-field:focus-visible) { outline: 3px solid var(--berry); outline-offset: 2px; }
+.sheet:has(.letter-step-field:focus-visible) { outline: 2px solid var(--berry); outline-offset: 2px; }
 .letter-step-tools { display: grid; gap: 14px; align-content: start; }
 .letter-step-count { text-align: right; }
 .letter-step-fonts, .letter-step-inks { display: flex; flex-wrap: wrap; gap: 8px; }

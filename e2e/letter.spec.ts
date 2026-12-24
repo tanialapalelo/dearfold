@@ -108,6 +108,26 @@ test('the letter breaks lines in the same places here and on /open', async ({ pa
   expect(Math.abs(here - there)).toBeLessThan(0.02)
 })
 
+test('the line being typed stays above the buttons', async ({ page }) => {
+  await page.goto('/#letter')
+  await field(page).fill('One more line about the winter.\n'.repeat(25))
+  await field(page).press('ControlOrMeta+End')
+  await page.keyboard.type('and the last words')
+  // The field is as tall as its text, so its last line is at its bottom edge.
+  const gap = () => page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Next')!
+    return buttons.getBoundingClientRect().top - document.querySelector('textarea')!.getBoundingClientRect().bottom
+  })
+  await expect.poll(gap).toBeGreaterThanOrEqual(0)
+})
+
+test('only the sheet shows that the letter is being written', async ({ page }) => {
+  await page.goto('/#letter')
+  await field(page).click()
+  await expect(field(page)).toHaveCSS('outline-style', 'none')
+  await expect(page.locator('.sheet')).toHaveCSS('outline-style', 'solid')
+})
+
 for (const width of [320, 390, 1280]) {
   for (const letter of ['Dear you', 'x'.repeat(LIMITS.letter)]) {
     test(`nothing scrolls sideways at ${width} wide with ${letter.length} letters`, async ({ page }) => {
