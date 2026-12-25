@@ -165,6 +165,12 @@ dialog p { margin: 8px 0 20px; }
 .decorations { transition: opacity .8s; }
 .decorations.waiting { opacity: 0; }
 
+.flat-copy { position: absolute; left: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; }
+.picture { margin: auto; padding: 16px; max-width: min(440px, calc(100vw - 24px)); border: 0; border-radius: 18px; background: var(--milk); color: var(--words); text-align: center; }
+.picture::backdrop { background: rgb(111 37 64 / .45); }
+.picture img { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 190px); margin: 0 auto 12px; border-radius: 10px; -webkit-touch-callout: default; }
+.picture p { margin-bottom: 12px; }
+
 .broken { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; }
 .broken h1 { font-size: clamp(30px, 4.5vw, 42px); }
 .broken p { max-width: 46ch; }

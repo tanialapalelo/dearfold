@@ -8,6 +8,7 @@ import { Tag } from '../art/Tag'
 import { count, COUNTS } from '../count'
 import { decodeGift } from '../gift/link'
 import type { Gift } from '../gift/types'
+import { SavePicture } from './SavePicture'
 import { chime, isMuted, rip, setMuted, swish, wakeSound } from './sound'
 import { writingTimes } from './writing'
 
@@ -195,6 +196,7 @@ function Unwrap({ gift }: { gift: Gift }) {
           {phase === 'read' && (
             <>
               <button type="button" className="button small" onClick={again}>Read it again</button>
+              <SavePicture gift={gift} page={page} />
               <a className="button small red" href="/">Write one back</a>
             </>
           )}

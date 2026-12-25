@@ -55,7 +55,7 @@ A step indicator is on top; Back and Next are at the bottom, within thumb reach.
 
 1. **Card.** 6 Christmas cards, 1 each for birthday, love, thank you and just because, and a blank one. All are original cut-paper art drawn as SVG.
 2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 8 fonts, 5 inks, character counter. Next is off while the letter is empty, and says why.
-3. **Decorate.** 24 stickers in four groups (cute, food, flowers, holiday), plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
+3. **Decorate.** 30 stickers in five groups (cute, food, flowers, holiday, New Year), plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
 4. **Wrap.** 6 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
 5. **Send.** The wrapped gift, the link with "Copy link", a message with "Copy message", the phone's own share menu where it exists, and "Try opening it", which opens the real receiver page in a new tab. Text says: "Anyone with this link can read the letter."
 
@@ -66,7 +66,8 @@ If copying is blocked, the text is selected and the page says to copy it by hand
 2. Touch the ribbon: one loop after the other is pulled through, then the ribbon falls like cloth (about a second). With ribbon "none" this step is skipped.
 3. Tap or drag on the paper: a strip follows the finger, folds over and shows the words printed inside. It comes off with a ragged white edge and drifts down. A tap tears a strip by itself. The hole shows a shadow and the card below. When more than half is gone, the rest falls by itself.
 4. "Unwrap it for me" does steps 2 and 3 by itself and is always available. It is also the keyboard and screen-reader way.
-5. The card front shows, then opens like a book. The letter writes itself, with "Show it all" to skip. The open card can be turned a little by dragging. "Read it again" and "Write one back" follow.
+5. The card front shows, then opens like a book. The letter writes itself, with "Show it all" to skip. The open card can be turned a little by dragging. "Read it again", "Save as picture" and "Write one back" follow.
+6. "Save as picture" draws the letter, its stickers and texts on a picture in the paper's colour (`src/open/picture.ts`), in the browser. A phone opens its share menu, a computer downloads it. Where neither works, as in some in-app browsers, the picture is shown to press and hold. The link is never in the picture.
 
 With "reduce motion" on, untying and tearing are short fades. The letter is real text that a screen reader can read.
 
