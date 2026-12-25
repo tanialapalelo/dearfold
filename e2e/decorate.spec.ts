@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { STICKER_GROUPS, STICKERS } from '../src/gift/catalog'
+import { STICKER_GROUPS } from '../src/gift/catalog'
 import { encodeGift } from '../src/gift/link'
 import { emptyGift, LIMITS, type Gift } from '../src/gift/types'
 
@@ -22,6 +22,10 @@ const seed = (page: Page, value: string) =>
 
 const onSheet = (page: Page, name: string) => page.locator('.sheet').getByRole('button', { name, exact: true })
 const tool = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const add = async (page: Page, name: string) => {
+  await tool(page, STICKER_GROUPS.find((g) => g.stickers.some((s) => s.name === name))!.name).click()
+  await tool(page, `Add ${name}`).click()
+}
 const spotOf = (button: ReturnType<typeof onSheet>) =>
   button.evaluate((el) => ({ x: parseInt((el as HTMLElement).style.left), y: parseInt((el as HTMLElement).style.top), size: parseInt((el as HTMLElement).style.width) }))
 
@@ -38,22 +42,24 @@ const centre = async (button: ReturnType<typeof onSheet>) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-test('the 36 stickers show in their six groups', async ({ page }) => {
+test('every kind of sticker can be picked, and shows its stickers', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  expect(STICKERS).toHaveLength(36)
   for (const group of STICKER_GROUPS) {
+    await page.getByRole('button', { name: group.name, exact: true }).click()
+    await expect(page.getByRole('button', { name: group.name, exact: true })).toHaveAttribute('aria-pressed', 'true')
     const box = page.getByRole('group', { name: group.name, exact: true })
-    for (const s of group.stickers) await expect(box.getByRole('button', { name: `Add ${s.name}`, exact: true })).toBeVisible()
+    for (const s of group.stickers) await expect(box.getByRole('button', { name: `Add ${s.name}`, exact: true })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /^Add (?!text)/ })).toHaveCount(group.stickers.length)
   }
 })
 
 test('a tap adds a sticker and selects it', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Bear').click()
+  await add(page, 'Bear')
   await expect(onSheet(page, 'Bear on the letter')).toHaveAttribute('aria-pressed', 'true')
-  await tool(page, 'Add Bear').click()
+  await add(page, 'Bear')
   await expect(page.locator('.sheet').getByRole('button', { name: 'Bear on the letter' })).toHaveCount(2)
 })
 
@@ -64,7 +70,7 @@ test('added text has a field to type in, and an empty one is removed', async ({ 
   await page.getByRole('textbox', { name: 'Text' }).fill('Happy you')
   await expect(onSheet(page, 'Text: Happy you')).toBeVisible()
   await page.getByRole('textbox', { name: 'Text' }).fill('')
-  await tool(page, 'Add Fox').click()
+  await add(page, 'Fox')
   await expect(page.locator('.sheet').getByRole('button')).toHaveCount(1)
   await tool(page, 'Add text').click()
   await tool(page, 'Next').click()
@@ -75,7 +81,7 @@ test('added text has a field to type in, and an empty one is removed', async ({ 
 test('buttons make it bigger, smaller, turn it, and delete it', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Cat').click()
+  await add(page, 'Cat')
   const cat = onSheet(page, 'Cat on the letter')
   const first = (await spotOf(cat)).size
   await tool(page, 'Bigger').click()
@@ -95,7 +101,7 @@ test('buttons make it bigger, smaller, turn it, and delete it', async ({ page })
 test('arrow keys move the selected sticker by whole units', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Rabbit').click()
+  await add(page, 'Rabbit')
   const rabbit = onSheet(page, 'Rabbit on the letter')
   await rabbit.focus()
   const before = await spotOf(rabbit)
@@ -110,7 +116,7 @@ test('arrow keys move the selected sticker by whole units', async ({ page }) => 
 test('the middle stays on the sheet and the size within the limits', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Star').click()
+  await add(page, 'Star')
   const star = onSheet(page, 'Star on the letter')
   await star.focus()
   for (let i = 0; i < 60; i++) await page.keyboard.press('Shift+ArrowLeft')
@@ -125,7 +131,7 @@ test('at the limit adding is off and a sentence says why', async ({ page }) => {
   const texts = Array.from({ length: LIMITS.texts }, (_, i) => ({ text: `Hi ${i}`, x: 60, y: 300 + i * 20, size: 20, turn: 0 }))
   await seed(page, draft({ stickers, texts }))
   await page.goto('/#decorate')
-  await expect(tool(page, 'Add Bear')).toBeDisabled()
+  await expect(tool(page, 'Add Santa')).toBeDisabled()
   await expect(tool(page, 'Add text')).toBeDisabled()
   await expect(page.getByText(/20 stickers/)).toBeVisible()
   await expect(page.getByText(/5 texts/)).toBeVisible()
@@ -134,8 +140,8 @@ test('at the limit adding is off and a sentence says why', async ({ page }) => {
 test('only the selected thing stops the page from scrolling', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Bear').click()
-  await tool(page, 'Add Fox').click()
+  await add(page, 'Bear')
+  await add(page, 'Fox')
   await expect(onSheet(page, 'Fox on the letter')).toHaveCSS('touch-action', 'none')
   await expect(onSheet(page, 'Bear on the letter')).toHaveCSS('touch-action', 'auto')
   await expect(page.locator('.sheet')).toHaveCSS('touch-action', 'auto')
@@ -144,7 +150,7 @@ test('only the selected thing stops the page from scrolling', async ({ page }) =
 test('a dragged sticker is in the same place after a reload and on /open', async ({ page, context }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Penguin').click()
+  await add(page, 'Penguin')
   const penguin = onSheet(page, 'Penguin on the letter')
   const sheet = page.locator('.sheet')
   const share = async (button: typeof penguin) => {
@@ -194,7 +200,7 @@ for (const width of [320, 390, 1280]) {
 test('the letter and the thing on it stay in view while it is changed', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  await tool(page, 'Add Scarf').click()
+  await add(page, 'Scarf')
   await tool(page, 'Bigger').click()
   await expect(onSheet(page, 'Scarf on the letter')).toBeInViewport({ ratio: 0.99 })
   await tool(page, 'Add text').click()

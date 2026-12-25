@@ -23,6 +23,10 @@ it('has a print for every paper, not the default one', () => {
   for (const { id } of PAPERS) expect(prints, id).toContain(`\n  ${id}(ctx, w, h) {`)
 })
 
+it('gives every sticker a name of its own', () => {
+  expect(new Set(STICKERS.map((s) => s.name)).size).toBe(STICKERS.length)
+})
+
 it('has a picture for every sticker', () => {
   for (const { id } of STICKERS) expect(existsSync(`public/stickers/${id}.webp`), id).toBe(true)
 })

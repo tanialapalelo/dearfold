@@ -55,7 +55,7 @@ A step indicator is on top; Back and Next are at the bottom, within thumb reach.
 
 1. **Card.** 6 Christmas cards, 1 each for birthday, love, thank you and just because, and a blank one. All are original cut-paper art drawn as SVG.
 2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 8 fonts, 5 inks, character counter. Next is off while the letter is empty, and says why.
-3. **Decorate.** 36 stickers in six groups (Christmas, New Year, cute, food, flowers, holiday), plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
+3. **Decorate.** 114 stickers of eight kinds (Christmas, New Year, animals, love, dreamy, garden, food, moods), one kind shown at a time, plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
 4. **Wrap.** 15 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
 5. **Send.** The wrapped gift, the link with "Copy link", a message with "Copy message", the phone's own share menu where it exists, and "Try opening it", which opens the real receiver page in a new tab. Text says: "Anyone with this link can read the letter."
 
