@@ -90,6 +90,18 @@ export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
       { id: 'scarf', name: 'Scarf' },
     ],
   },
+  {
+    id: 'newyear',
+    name: 'New Year',
+    stickers: [
+      { id: 'sparkles', name: 'Sparkles' },
+      { id: 'popper', name: 'Party popper' },
+      { id: 'balloon', name: 'Balloon' },
+      { id: 'confetti', name: 'Confetti ball' },
+      { id: 'party', name: 'Party face' },
+      { id: 'glow', name: 'Glowing star' },
+    ],
+  },
 ]
 
 export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.stickers)
