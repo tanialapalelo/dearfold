@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { CARDS, FONTS, INKS, PAPERS, RIBBON_COLORS, RIBBONS, STICKERS, TAPES } from './catalog'
 import { emptyGift } from './types'
@@ -16,6 +16,15 @@ it('starts every list with the default of a new gift', () => {
   expect([CARDS, FONTS, INKS, PAPERS, RIBBONS, RIBBON_COLORS, TAPES].map((list) => list[0]!.id)).toEqual([
     gift.card, gift.font, gift.ink, gift.paper, gift.ribbon, gift.ribbonColor, gift.tape,
   ])
+})
+
+it('has a print for every paper, not the default one', () => {
+  const prints = readFileSync('src/art/papers.ts', 'utf8')
+  for (const { id } of PAPERS) expect(prints, id).toContain(`\n  ${id}(ctx, w, h) {`)
+})
+
+it('gives every sticker a name of its own', () => {
+  expect(new Set(STICKERS.map((s) => s.name)).size).toBe(STICKERS.length)
 })
 
 it('has a picture for every sticker', () => {

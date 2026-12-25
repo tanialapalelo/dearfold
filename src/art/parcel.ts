@@ -708,7 +708,7 @@ function drawTape(ctx: CanvasRenderingContext2D, id: string): void {
     ctx.lineTo(-27, 9)
     for (let i = 6; i >= 0; i--) ctx.lineTo(-27 - (i % 2 ? 2 : 0), -9 + i * 3)
     ctx.closePath()
-    ctx.fillStyle = id === 'red' ? 'rgb(190 40 50 / .92)' : id === 'washi' ? 'rgb(247 226 170 / .94)' : 'rgb(255 255 255 / .3)'
+    ctx.fillStyle = id === 'red' ? 'rgb(190 40 50 / .92)' : id === 'washi' ? 'rgb(247 226 170 / .94)' : id === 'holly' ? 'rgb(255 250 240 / .95)' : 'rgb(255 255 255 / .3)'
     ctx.fill()
     ctx.shadowBlur = 0
     ctx.clip()
@@ -717,6 +717,20 @@ function drawTape(ctx: CanvasRenderingContext2D, id: string): void {
       for (let i = -24; i <= 24; i += 8) {
         ctx.beginPath()
         ctx.arc(i, (i / 8) % 2 ? 3.4 : -3.4, 1.9, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    if (id === 'holly') {
+      for (let i = -21; i <= 21; i += 14) {
+        ctx.fillStyle = '#5c9a78'
+        for (const side of [-1, 1]) {
+          ctx.beginPath()
+          ctx.ellipse(i + side * 3.6, -1.4, 3.6, 1.9, side * -0.5, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.fillStyle = '#cf4a5c'
+        ctx.beginPath()
+        ctx.arc(i, 1.6, 1.8, 0, Math.PI * 2)
         ctx.fill()
       }
     }

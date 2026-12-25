@@ -11,18 +11,20 @@
 .decorate-item[aria-pressed='true'] { touch-action: none; border-color: var(--berry); background: rgb(255 255 255 / .35); }
 .decorate-item:active { cursor: grabbing; }
 .decorate-empty { opacity: .5; }
-.decorate-heading { font-size: 18px; margin: 0 0 4px; }
-.decorate-stickers { display: grid; gap: 14px; }
-/* On a phone the stickers are one row to swipe, so the letter stays in view. */
-@media (max-width: 759px) {
-  .decorate-stickers { display: flex; overflow-x: auto; margin: 0 calc(-1 * clamp(16px, 3vw, 32px)); padding: 0 clamp(16px, 3vw, 32px) 6px; }
-  .decorate-stickers .decorate-grid { grid-template-columns: repeat(6, 52px); }
-}
-.decorate-group { display: grid; gap: 4px; }
+.decorate-stickers { display: grid; gap: 12px; min-width: 0; }
+.decorate-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.decorate-kind { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 3px solid transparent; background: var(--milk); font-size: 15px; white-space: nowrap; }
+.decorate-kind[aria-pressed='true'] { border-color: var(--berry); color: var(--berry); font-weight: 700; }
 .decorate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
 .decorate-add { display: grid; place-items: center; min-width: 44px; min-height: 52px; padding: 4px; border-radius: 12px; background: var(--milk); }
 .decorate-add:disabled { opacity: .4; cursor: not-allowed; }
 .decorate-add .sticker { display: block; width: 36px; }
+/* On a phone the kinds and the stickers are rows to swipe, so the letter stays in view. */
+@media (max-width: 759px) {
+  .decorate-kinds, .decorate-grid { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * clamp(16px, 3vw, 32px)); padding: 4px clamp(16px, 3vw, 32px); }
+  .decorate-kind { flex: none; }
+  .decorate-grid { grid-template-columns: none; grid-template-rows: repeat(2, 52px); grid-auto-flow: column; grid-auto-columns: 52px; }
+}
 .decorate-selected { display: grid; gap: 10px; }
 .decorate-text { display: grid; gap: 4px; font-weight: 700; }
 .decorate-text input { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--milk); }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Sheet, Sticker, letterStyle, placed } from '../../../art/Sheet'
-import { STICKER_GROUPS, STICKERS } from '../../../gift/catalog'
+import { pick, STICKER_GROUPS, STICKERS } from '../../../gift/catalog'
 import { LIMITS, SHEET, type Spot } from '../../../gift/types'
 import type { StepProps } from '../types'
 import { canAdd, keepInside, move, resize, startSpot, turn, type Kind } from './place'
@@ -23,6 +23,7 @@ const replaceAt = <T,>(list: T[], index: number, item: T) => list.map((old, i) =
 export function DecorateStep({ gift, update }: StepProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const [chosen, setChosen] = useState<Chosen | null>(null)
+  const [groupId, setGroupId] = useState(STICKER_GROUPS[0]!.id)
   const drag = useRef<{ x: number; y: number; scale: number; from: Spot } | null>(null)
 
   // Handlers and the clean-up at the end read the newest gift.
@@ -121,6 +122,7 @@ export function DecorateStep({ gift, update }: StepProps) {
     drag.current = null
   }
 
+  const group = pick(STICKER_GROUPS, groupId)
   const here = (c: Chosen) => selected?.kind === c.kind && selected.index === c.index
   const spot = selected ? spotOf(selected)! : null
   const tooMany = (kind: Kind) => !canAdd(kind, list(kind).length)
@@ -167,19 +169,21 @@ export function DecorateStep({ gift, update }: StepProps) {
       </div>
       <div className="decorate-tools">
         <div className="decorate-stickers">
-          {STICKER_GROUPS.map((group) => (
-            <div key={group.id} role="group" aria-label={group.name} className="decorate-group">
-              <h2 className="decorate-heading" aria-hidden="true">{group.name}</h2>
-              <div className="decorate-grid">
-                {group.stickers.map((s) => (
-                  <button key={s.id} type="button" className="decorate-add" aria-label={`Add ${s.name}`}
-                    disabled={tooMany('sticker')} onClick={() => addSticker(s.id)}>
-                    <Sticker id={s.id} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div className="decorate-kinds" role="group" aria-label="Kinds of stickers">
+            {STICKER_GROUPS.map((g) => (
+              <button key={g.id} type="button" className="decorate-kind" aria-pressed={g.id === group.id} onClick={() => setGroupId(g.id)}>
+                {g.name}
+              </button>
+            ))}
+          </div>
+          <div key={group.id} role="group" aria-label={group.name} className="decorate-grid">
+            {group.stickers.map((s) => (
+              <button key={s.id} type="button" className="decorate-add" aria-label={`Add ${s.name}`}
+                disabled={tooMany('sticker')} onClick={() => addSticker(s.id)}>
+                <Sticker id={s.id} />
+              </button>
+            ))}
+          </div>
         </div>
         {tooMany('sticker') && (
           <p className="note">That is {LIMITS.stickers} stickers, the most a letter can hold. Delete one to add another.</p>
