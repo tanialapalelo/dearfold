@@ -169,7 +169,7 @@ const LIFE: Record<string, ReactNode> = {
       ))}
     </>
   ),
-  baubles: <g fill="#fff">{([[54, 140], [114, 210], [174, 118]] as const).map(([x, y], i) => <Spark key={x} x={x} y={y} wait={i * 1.3} />)}</g>,
+  baubles: <g fill="#fff">{([[54, 140], [114, 210], [174, 118], [84, 172], [146, 240], [204, 148], [30, 70], [118, 96]] as const).map(([x, y], i) => <Spark key={x} x={x} y={y} wait={i * -0.6} />)}</g>,
   star: <g fill="#fff6d8">{([[120, 62], [193, 131], [59, 130], [165, 248], [78, 247], [120, 160]] as const).map(([x, y], i) => <Spark key={i} x={x} y={y} wait={i * 0.8} />)}</g>,
   birthday: (
     <>
@@ -178,9 +178,41 @@ const LIFE: Record<string, ReactNode> = {
           <path d={`M${x} 79q12 16 0 27-12-11 0-27z`} fill="#f9bf55" /><path d={`M${x} 90q5 9 0 14-5-5 0-14z`} fill="#fff6d8" />
         </g>
       ))}
+      <Confetti count={18} />
     </>
   ),
-  love: <path className="life-beat" d="M0 74C-92 8-66-66 0-28 66-66 92 8 0 74z" fill="#fff1ea" />,
+  love: (
+    <>
+      <path className="life-beat" d="M0 74C-92 8-66-66 0-28 66-66 92 8 0 74z" fill="#fff1ea" />
+      {([[30, 7, '#ee92a8'], [58, 5, '#d9607f'], [92, 4, '#f3b3c0'], [150, 4.6, '#ee92a8'], [184, 6, '#f3b3c0'], [212, 7.4, '#d9607f'], [44, 4, '#f3b3c0'], [200, 4, '#ee92a8']] as const).map(([x, size, color], i) => (
+        <g key={x} className="life-rise" style={{ animationDelay: `${i * -1.15}s` }}>
+          <path d="M0 9C-14-1-9-12 0-5 9-12 14-1 0 9z" fill={color} transform={`translate(${x} 326) scale(${size / 6})`} />
+        </g>
+      ))}
+    </>
+  ),
+  thanks: (
+    <>
+      <Petals count={9} />
+      <Butterfly x={176} y={150} size={1} color="#e58aa0" light="#f9ccd5" wait={0} />
+      <Butterfly x={62} y={210} size={0.72} color="#8fb0df" light="#dfecfb" wait={-4} />
+    </>
+  ),
+  because: (
+    <>
+      <circle className="life-sun" cx="120" cy="131" r="30" fill="#fff1c4" />
+      <g className="life-cloud" fill="#fffdf8"><path d="M-70 92q2-14 18-12 7-15 24-8 17-7 21 8 14 0 14 12z" /></g>
+      <g className="life-cloud slow" fill="#fffdf8"><path d="M-60 122q2-10 13-9 5-11 18-6 12-5 15 6 11 0 11 9z" /></g>
+      {([[0, 0, 1], [18, 11, 0.8], [-6, 20, 0.66]] as const).map(([x, y, size], i) => (
+        <g key={x} className="life-bird">
+          <g transform={`translate(${x - 26} ${226 + y}) scale(${size})`}>
+            <path className="life-wings" style={{ animationDelay: `${i * -0.23}s` }} d="M-10-3q6-5 10 3 4-8 10-3" fill="none" stroke="#4a78ad" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        </g>
+      ))}
+    </>
+  ),
+  blank: <g fill="#e6bf74">{([[34, 38], [206, 34], [120, 92], [58, 156], [186, 178], [92, 246], [204, 284], [36, 280]] as const).map(([x, y], i) => <Spark key={i} x={x} y={y} wait={i * -0.6} />)}</g>,
 }
 
 /** A greeting on the front of a card: the same letters twice, as if cut from two sheets. */
@@ -206,6 +238,57 @@ function Snow({ count }: { count: number }) {
             opacity={0.55 + size / 7} style={{ animationDuration: `${seconds}s`, animationDelay: `${-((i * 2.7) % seconds)}s` }} />
         )
       })}
+    </g>
+  )
+}
+
+/** Falls like snow, but turns over on the way. */
+function Confetti({ count }: { count: number }) {
+  const colors = ['#e58aa0', '#f6c55f', '#a3c9b0', '#8fb0df', '#b9a2d8']
+  return (
+    <g>
+      {Array.from({ length: count }, (_, i) => {
+        const seconds = 7 + ((i * 5) % 7) * 0.7
+        const time = { animationDuration: `${seconds}s`, animationDelay: `${-((i * 2.3) % seconds)}s` }
+        return (
+          <g key={i} className={i % 2 ? 'life-snow' : 'life-snow other'} style={time}>
+            <rect className="life-turn" x={(i * 67) % 236} y="-12" width="7" height="4" rx="1" fill={colors[i % colors.length]} style={{ animationDelay: `${i * -0.4}s` }} />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function Petals({ count }: { count: number }) {
+  return (
+    <g>
+      {Array.from({ length: count }, (_, i) => {
+        const seconds = 10 + ((i * 3) % 5)
+        return (
+          <g key={i} className={i % 2 ? 'life-snow' : 'life-snow other'} style={{ animationDuration: `${seconds}s`, animationDelay: `${-((i * 3.1) % seconds)}s` }}>
+            <path className="life-turn slow" d={`M${(i * 83) % 232} -14q7-5 11 1-3 6-11-1z`} fill={i % 3 ? '#fbd273' : '#f5b957'} style={{ animationDelay: `${i * -0.7}s` }} />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function Butterfly({ x, y, size, color, light, wait }: { x: number; y: number; size: number; color: string; light: string; wait: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
+      <g className="life-flutter" style={{ animationDelay: `${wait}s` }}>
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            <g className="life-wing">
+              <path d="M1 0C4-17 23-21 22-7 21 2 10 4 1 1zM1 1c9 0 16 4 13 11C10 19 2 12 1 1z" fill={color} />
+              <path d="M5-3c2-8 12-10 12-3 0 4-6 5-12 3z" fill={light} />
+            </g>
+          </g>
+        ))}
+        <path d="M0-7V9M0-7q-2-5-5-6M0-7q2-5 5-6" stroke="#7a4a5a" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      </g>
     </g>
   )
 }

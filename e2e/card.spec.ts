@@ -26,6 +26,14 @@ test('choosing a card changes the large card and survives a reload', async ({ pa
   await expect(page.getByRole('img', { name: 'Your card: Love' })).toBeVisible()
 })
 
+test('something moves on every card', async ({ page }) => {
+  await page.goto('/')
+  for (const card of CARDS) {
+    await page.getByRole('radio', { name: card.name, exact: true }).check({ force: true })
+    expect(await page.locator('.card-life').evaluate((el) => el.getAnimations({ subtree: true }).length), card.name).toBeGreaterThan(0)
+  }
+})
+
 test('the keyboard picks a card', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('radio', { name: 'Pines', exact: true }).focus()

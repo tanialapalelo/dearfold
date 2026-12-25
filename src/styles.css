@@ -89,6 +89,24 @@ dialog p { margin: 8px 0 20px; }
 .life-smoke { opacity: 0; animation: smoke 4.5s ease-out infinite; }
 .life-spark { transform-origin: 50% 50%; opacity: 0; animation: spark 4.8s ease-in-out infinite; }
 .life-beat { transform-box: view-box; transform-origin: 0 0; transform: translate(120px, 156px) scale(.2); animation: beat 1.9s ease-in-out infinite; }
+.life-turn { transform-box: fill-box; transform-origin: 50% 50%; animation: turn 2.6s linear infinite; }
+.life-turn.slow { animation-duration: 5.4s; }
+.life-rise { opacity: 0; animation: rise 9.2s ease-in infinite; }
+.life-sun { transform-box: fill-box; transform-origin: 50% 50%; animation: sun 4.6s ease-in-out infinite; }
+.life-cloud { animation: pass 26s linear -9s infinite; }
+.life-cloud.slow { animation-duration: 38s; animation-delay: -27s; opacity: .85; }
+.life-bird { animation: fly 13s linear -3s infinite; }
+.life-wings { transform-box: fill-box; transform-origin: 50% 60%; animation: wings .7s ease-in-out infinite alternate; }
+.life-flutter { animation: flutter 11s ease-in-out infinite; }
+.life-wing { animation: wing .34s ease-in-out infinite alternate; }
+@keyframes turn { to { transform: rotate(360deg) rotateX(360deg); } }
+@keyframes rise { 10% { opacity: .9; } 45% { translate: 9px -150px; } 75% { opacity: .8; translate: -7px -255px; } to { opacity: 0; translate: 5px -345px; } }
+@keyframes sun { 0%, 100% { opacity: .15; transform: scale(.82); } 50% { opacity: .75; transform: scale(1.02); } }
+@keyframes pass { to { translate: 330px 0; } }
+@keyframes fly { 25% { translate: 82px -16px; } 50% { translate: 160px -4px; } 75% { translate: 236px -26px; } to { translate: 330px -20px; } }
+@keyframes wings { from { transform: scaleY(1.15); } to { transform: scaleY(.35); } }
+@keyframes flutter { 0%, 100% { transform: translate(0, 0) rotate(12deg); } 22% { transform: translate(-26px, -22px) rotate(-14deg); } 46% { transform: translate(-8px, -44px) rotate(18deg); } 70% { transform: translate(20px, -18px) rotate(8deg); } }
+@keyframes wing { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
 @keyframes snow { 30% { translate: 9px 100px; } 65% { translate: -5px 218px; } to { translate: 7px 338px; } }
 @keyframes snow-other { 25% { translate: -10px 84px; } 60% { translate: 6px 202px; } to { translate: -8px 338px; } }
 @keyframes flame { 0%, 100% { transform: scale(1) skewX(0); } 18% { transform: scale(.95, 1.07) skewX(3deg); } 37% { transform: scale(1.04, .94) skewX(-2deg); } 58% { transform: scale(.97, 1.1) skewX(-4deg); } 79% { transform: scale(1.02, .97) skewX(2deg); } }
