@@ -126,6 +126,205 @@ const PRINTS: Record<string, (ctx: Ctx, w: number, h: number) => void> = {
       dot(ctx, x + random() * 10, y + random() * 10, 1.4 + random() * 3.6, random() > 0.25 ? '#ffffff' : '#e8f3fb')
     })
   },
+  tartan(ctx, w, h) {
+    fill(ctx, '#d9626f', w, h)
+    const band = (at: number, size: number, color: string) => {
+      ctx.fillStyle = color
+      for (let x = at; x < w; x += 72) ctx.fillRect(x, 0, size, h)
+      for (let y = at; y < h; y += 72) ctx.fillRect(0, y, w, size)
+    }
+    band(6, 26, 'rgb(52 112 88 / .5)')
+    band(17, 4, 'rgb(38 84 68 / .4)')
+    band(44, 2, '#fff3dc')
+    band(50, 2, '#fff3dc')
+    band(61, 1.6, '#f3cf86')
+    ctx.fillStyle = 'rgb(255 255 255 / .1)'
+    for (let y = 0; y < h; y += 1.6) ctx.fillRect(0, y, w, 0.6)
+    for (let x = 0; x < w; x += 1.6) ctx.fillRect(x, 0, 0.6, h)
+  },
+  holly(ctx, w, h) {
+    fill(ctx, '#fff6ea', w, h)
+    const random = randomFrom(47)
+    scatter(w, h, 44, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 9, y + random() * 9)
+      ctx.rotate(random() * TAU)
+      for (const [turn, color] of [[-0.5, '#5c9a78'], [2.5, '#7db394']] as const) {
+        ctx.save()
+        ctx.rotate(turn)
+        // A leaf with points: every edge is three hollow curves.
+        ctx.beginPath()
+        ctx.moveTo(1, 0)
+        for (const side of [-1, 1]) {
+          const tips: [number, number][] = [[7, 6.5], [13, 6], [20, 0]]
+          let [px, py] = [1, 0]
+          for (const [tx, ty] of side < 0 ? tips : [[13, 6], [7, 6.5], [1, 0]] as [number, number][]) {
+            if (side > 0 && px === 1) [px, py] = [20, 0]
+            ctx.quadraticCurveTo((px + tx) / 2, ((py + ty) / 2 - 1.6) * side, tx, ty * side)
+            ;[px, py] = [tx, ty]
+          }
+        }
+        ctx.fillStyle = color
+        ctx.fill()
+        ctx.strokeStyle = 'rgb(255 250 240 / .7)'
+        ctx.lineWidth = 0.8
+        line(ctx, 3, 0, 16, 0)
+        ctx.restore()
+      }
+      for (const [bx, by] of [[0, -2.5], [-2.6, 2], [2.6, 2]] as const) {
+        dot(ctx, bx, by, 2.8, '#d4475c')
+        dot(ctx, bx - 0.8, by - 0.8, 0.8, '#ffc9c4')
+      }
+      ctx.restore()
+      dot(ctx, x + 27, y + 2 + random() * 8, 1.1, '#ecb86a')
+    })
+  },
+  gingerbread(ctx, w, h) {
+    fill(ctx, '#f6cfc9', w, h)
+    const random = randomFrom(71)
+    scatter(w, h, 50, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 6, y + random() * 6)
+      ctx.rotate((random() - 0.5) * 0.8)
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#b87444'
+      ctx.lineWidth = 7.5
+      line(ctx, -11, -1, 11, -1)
+      line(ctx, 0, 2, -6, 15)
+      line(ctx, 0, 2, 6, 15)
+      ctx.lineWidth = 9.5
+      line(ctx, 0, 0, 0, 5)
+      dot(ctx, 0, -11, 7.6, '#b87444')
+      ctx.strokeStyle = '#fffaf0'
+      ctx.lineWidth = 1.2
+      for (const side of [-1, 1]) {
+        dot(ctx, side * 2.6, -12, 0.95, '#fffaf0')
+        line(ctx, side * 10.5, -3.4, side * 10.5, 1.4)
+        line(ctx, side * 7.6, 12, side * 3.6, 14)
+      }
+      ctx.beginPath()
+      ctx.arc(0, -10.4, 3, 0.35, Math.PI - 0.35)
+      ctx.stroke()
+      dot(ctx, 0, -1, 1.2, '#d4475c')
+      dot(ctx, 0, 4, 1.2, '#4a8a6d')
+      ctx.restore()
+      dot(ctx, x + 27, y + 4 + random() * 8, 1.5, '#fffaf0')
+    })
+  },
+  hearts(ctx, w, h) {
+    fill(ctx, '#fff3ee', w, h)
+    const random = randomFrom(17)
+    const colors = ['#e5809a', '#f3aebb', '#cf5f7f', '#f7c6c2']
+    scatter(w, h, 34, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 6, y + random() * 6)
+      ctx.rotate((random() - 0.5) * 0.7)
+      const size = 0.8 + random() * 0.45
+      ctx.scale(size, size)
+      ctx.fillStyle = colors[Math.floor(random() * colors.length)]!
+      ctx.beginPath()
+      ctx.moveTo(0, 9)
+      ctx.bezierCurveTo(-14, -1, -9, -12, 0, -5)
+      ctx.bezierCurveTo(8, -13, 15, -2, 0, 9)
+      ctx.fill()
+      ctx.restore()
+    })
+  },
+  gingham(ctx, w, h) {
+    fill(ctx, '#fffaf0', w, h)
+    ctx.fillStyle = 'rgb(112 163 120 / .42)'
+    for (let x = 0; x < w; x += 30) ctx.fillRect(x, 0, 15, h)
+    for (let y = 0; y < h; y += 30) ctx.fillRect(0, y, w, 15)
+    ctx.fillStyle = 'rgb(255 255 255 / .16)'
+    for (let y = 0; y < h; y += 1.6) ctx.fillRect(0, y, w, 0.6)
+    for (let x = 0; x < w; x += 1.6) ctx.fillRect(x, 0, 0.6, h)
+  },
+  starlight(ctx, w, h) {
+    fill(ctx, '#8b97cf', w, h)
+    const random = randomFrom(31)
+    scatter(w, h, 40, (x, y) => {
+      const size = 5 + random() * 6
+      star(ctx, x + random() * 14, y + random() * 14, size, random() * TAU, random() > 0.35 ? '#ffe3a0' : '#fff8e6')
+      for (let i = 0; i < 3; i++) dot(ctx, x + random() * 40, y + random() * 40, 0.6 + random() * 0.9, '#e6eaff')
+    })
+  },
+  daisies(ctx, w, h) {
+    fill(ctx, '#f7d57e', w, h)
+    const random = randomFrom(53)
+    scatter(w, h, 42, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 9, y + random() * 9)
+      ctx.rotate(random() * TAU)
+      const size = 0.8 + random() * 0.4
+      ctx.scale(size, size)
+      ctx.lineCap = 'round'
+      ctx.lineWidth = 5
+      for (let i = 0; i < 9; i++) {
+        const a = (i * TAU) / 9
+        const reach = 10.5 + random() * 2
+        ctx.strokeStyle = i % 2 ? '#fffdf6' : '#fdf3e0'
+        line(ctx, Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a) * reach, Math.sin(a) * reach)
+      }
+      dot(ctx, 0, 0, 4.6, '#e39a4c')
+      dot(ctx, -1, -1, 2.4, '#efb469')
+      ctx.restore()
+      dot(ctx, x + 25 + random() * 4, y + 3 + random() * 6, 1.7, '#8fae76')
+    })
+  },
+  confetti(ctx, w, h) {
+    fill(ctx, '#fffaf2', w, h)
+    const random = randomFrom(83)
+    const colors = ['#ea8299', '#8fb0df', '#efc266', '#8dbba5', '#b9a2d8', '#efa884']
+    ctx.lineCap = 'round'
+    scatter(w, h, 17, (x, y) => {
+      const color = colors[Math.floor(random() * colors.length)]!
+      ctx.save()
+      ctx.translate(x + random() * 11, y + random() * 11)
+      ctx.rotate(random() * TAU)
+      const shape = random()
+      if (shape < 0.45) {
+        ctx.fillStyle = color
+        ctx.fillRect(-4, -1.6, 8, 3.2)
+      } else if (shape < 0.75) dot(ctx, 0, 0, 2.3, color)
+      else {
+        ctx.strokeStyle = color
+        ctx.lineWidth = 1.7
+        ctx.beginPath()
+        ctx.moveTo(-7, 0)
+        ctx.bezierCurveTo(-3, -7, 2, 7, 7, 0)
+        ctx.stroke()
+      }
+      ctx.restore()
+    })
+  },
+  bows(ctx, w, h) {
+    fill(ctx, '#d3e3f4', w, h)
+    const random = randomFrom(29)
+    scatter(w, h, 46, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 5, y + random() * 5)
+      ctx.rotate((random() - 0.5) * 0.5)
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = '#c9587c'
+      ctx.lineWidth = 2.3
+      for (const side of [-1, 1]) {
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.bezierCurveTo(side * 6, -10, side * 17, -9, side * 14, -1)
+        ctx.bezierCurveTo(side * 12, 6, side * 5, 3, 0, 0)
+        ctx.fillStyle = '#f0a5b8'
+        ctx.fill()
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.quadraticCurveTo(side * 4, 7, side * 9, 13)
+        ctx.stroke()
+      }
+      dot(ctx, 0, 0, 2.6, '#c9587c')
+      ctx.restore()
+    })
+  },
 }
 
 /** Creases, soft light from the top left and paper grain, over what is already drawn. */
@@ -270,6 +469,17 @@ function dot(ctx: Ctx, x: number, y: number, r: number, color: string) {
   ctx.fillStyle = color
   ctx.beginPath()
   ctx.arc(x, y, r, 0, TAU)
+  ctx.fill()
+}
+
+function star(ctx: Ctx, x: number, y: number, r: number, turn: number, color: string) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = turn + (i * TAU) / 10
+    const reach = i % 2 ? r * 0.48 : r
+    ctx.lineTo(x + Math.cos(a) * reach, y + Math.sin(a) * reach)
+  }
   ctx.fill()
 }
 

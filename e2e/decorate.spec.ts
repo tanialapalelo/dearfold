@@ -38,10 +38,10 @@ const centre = async (button: ReturnType<typeof onSheet>) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-test('the 30 stickers show in their five groups', async ({ page }) => {
+test('the 36 stickers show in their six groups', async ({ page }) => {
   await seed(page, draft())
   await page.goto('/#decorate')
-  expect(STICKERS).toHaveLength(30)
+  expect(STICKERS).toHaveLength(36)
   for (const group of STICKER_GROUPS) {
     const box = page.getByRole('group', { name: group.name, exact: true })
     for (const s of group.stickers) await expect(box.getByRole('button', { name: `Add ${s.name}`, exact: true })).toBeVisible()

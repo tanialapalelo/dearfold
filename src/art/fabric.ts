@@ -8,6 +8,8 @@ export interface Dye {
   dark: string
   base: string
   light: string
+  /** Slanted stripes, as on a candy cane. */
+  stripe?: string
 }
 export interface Row {
   x: number
@@ -57,6 +59,7 @@ export function drawStrip(ctx: Ctx, rows: Row[], dye: Dye, forked = false): void
     shape(ctx, [...one, ...fork, ...two.reverse()])
     ctx.fillStyle = back ? inner(dye) : dye.base
     ctx.fill()
+    if (dye.stripe) stripes(ctx, stretch, back ? tint(dye.stripe, 0.7) : dye.stripe)
     if (back) continue
     ctx.lineWidth = 0.7
     ctx.strokeStyle = tint(dye.light, 0.8)
@@ -64,6 +67,27 @@ export function drawStrip(ctx: Ctx, rows: Row[], dye: Dye, forked = false): void
       trace(ctx, line)
       ctx.stroke()
     }
+  }
+}
+
+/** Stripes that follow the ribbon, evenly spaced along it. */
+function stripes(ctx: Ctx, rows: Row[], color: string): void {
+  const [one, two] = edges(rows, -1, 1) as [[number, number][], [number, number][]]
+  const along = [0]
+  rows.slice(1).forEach((row, i) => along.push(along[i]! + Math.hypot(row.x - rows[i]!.x, row.y - rows[i]!.y)))
+  const at = (side: [number, number][], d: number): [number, number] => {
+    const next = Math.max(1, along.findIndex((a) => a >= d))
+    const t = (d - along[next - 1]!) / (along[next]! - along[next - 1]! || 1)
+    const [a, b] = [side[next - 1]!, side[next]!]
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+  }
+  const long = along.at(-1)!
+  const inside = (d: number) => Math.min(long, Math.max(0, d))
+  ctx.fillStyle = color
+  for (let d = -6; d < long; d += 13) {
+    if (d + 12 <= 0) continue
+    shape(ctx, [at(one, inside(d)), at(one, inside(d + 6)), at(two, inside(d + 12)), at(two, inside(d + 6))])
+    ctx.fill()
   }
 }
 

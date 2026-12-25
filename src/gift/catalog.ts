@@ -41,7 +41,32 @@ export const INKS: (Choice & { hex: string })[] = [
   { id: 'plum', name: 'Plum', hex: '#6a3d5b' },
 ]
 
+/** What is in season comes first. */
 export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
+  {
+    id: 'christmas',
+    name: 'Christmas',
+    stickers: [
+      { id: 'santa', name: 'Santa' },
+      { id: 'deer', name: 'Reindeer' },
+      { id: 'snowflake', name: 'Snowflake' },
+      { id: 'candle', name: 'Candle' },
+      { id: 'gloves', name: 'Gloves' },
+      { id: 'sled', name: 'Sled' },
+    ],
+  },
+  {
+    id: 'newyear',
+    name: 'New Year',
+    stickers: [
+      { id: 'sparkles', name: 'Sparkles' },
+      { id: 'popper', name: 'Party popper' },
+      { id: 'balloon', name: 'Balloon' },
+      { id: 'confetti', name: 'Confetti ball' },
+      { id: 'party', name: 'Party face' },
+      { id: 'glow', name: 'Glowing star' },
+    ],
+  },
   {
     id: 'cute',
     name: 'Cute',
@@ -90,18 +115,6 @@ export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
       { id: 'scarf', name: 'Scarf' },
     ],
   },
-  {
-    id: 'newyear',
-    name: 'New Year',
-    stickers: [
-      { id: 'sparkles', name: 'Sparkles' },
-      { id: 'popper', name: 'Party popper' },
-      { id: 'balloon', name: 'Balloon' },
-      { id: 'confetti', name: 'Confetti ball' },
-      { id: 'party', name: 'Party face' },
-      { id: 'glow', name: 'Glowing star' },
-    ],
-  },
 ]
 
 export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.stickers)
@@ -109,11 +122,20 @@ export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.sticke
 /** `sky` is the color of the whole page around a gift in this paper. */
 export const PAPERS: (Choice & { sky: string })[] = [
   { id: 'mega', name: 'Mega mendung', sky: '#fbeab4' },
+  { id: 'tartan', name: 'Tartan', sky: '#e2efdf' },
+  { id: 'holly', name: 'Holly', sky: '#fbe4e1' },
+  { id: 'gingerbread', name: 'Gingerbread', sky: '#dfeaf5' },
   { id: 'silk', name: 'Checked silk', sky: '#e7dff7' },
   { id: 'pine', name: 'Pine', sky: '#fbe0e2' },
   { id: 'candy', name: 'Candy stripe', sky: '#d8eee0' },
   { id: 'kraft', name: 'Kraft', sky: '#dfe9cd' },
   { id: 'snow', name: 'Snow', sky: '#fde4cf' },
+  { id: 'hearts', name: 'Hearts', sky: '#fbe3e6' },
+  { id: 'gingham', name: 'Gingham', sky: '#e3efd8' },
+  { id: 'starlight', name: 'Starlight', sky: '#fbeecb' },
+  { id: 'daisies', name: 'Daisies', sky: '#dcebf7' },
+  { id: 'confetti', name: 'Confetti', sky: '#e9e2f8' },
+  { id: 'bows', name: 'Little bows', sky: '#fbe6d8' },
 ]
 
 export const RIBBONS: Choice[] = [
@@ -123,20 +145,25 @@ export const RIBBONS: Choice[] = [
   { id: 'none', name: 'None' },
 ]
 
-/** The shadow in a fold, the ribbon itself, and its stitches. */
-export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string })[] = [
+/** The shadow in a fold, the ribbon itself, its stitches, and stripes across it if it has them. */
+export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string; stripe?: string })[] = [
   { id: 'berry', name: 'Berry', dark: '#9c3558', base: '#dd7693', light: '#ffd9e2' },
+  { id: 'candycane', name: 'Candy cane', dark: '#c98a90', base: '#fffaf0', light: '#fffaf0', stripe: '#d4475c' },
+  { id: 'forest', name: 'Forest', dark: '#24523f', base: '#4a8a6d', light: '#d3ebde' },
   { id: 'cream', name: 'Cream', dark: '#b89f86', base: '#f3e6d3', light: '#fffdf8' },
   { id: 'gold', name: 'Gold', dark: '#a77b35', base: '#e6bf74', light: '#fff0cd' },
   { id: 'red', name: 'Red', dark: '#8a1d36', base: '#cc4359', light: '#f7a9b0' },
   { id: 'green', name: 'Green', dark: '#4b7d68', base: '#8dbba5', light: '#daf0e4' },
   { id: 'blue', name: 'Blue', dark: '#4f6fa8', base: '#8fb0df', light: '#dfecfb' },
+  { id: 'lilac', name: 'Lilac', dark: '#7a5f9e', base: '#b9a2d8', light: '#eee5fa' },
+  { id: 'peach', name: 'Peach', dark: '#b0623f', base: '#efa884', light: '#ffe5d6' },
 ]
 
 export const TAPES: Choice[] = [
   { id: 'clear', name: 'Clear' },
   { id: 'red', name: 'Red' },
   { id: 'washi', name: 'Washi' },
+  { id: 'holly', name: 'Holly berries' },
 ]
 
 /** The choice with this ID, or the default when this version does not know it. */

@@ -228,7 +228,7 @@ function cord(ctx: Ctx, path: () => void, c: Color): void {
   ctx.stroke()
   ctx.shadowColor = 'transparent'
   ctx.setLineDash([2.6, 3.4])
-  ctx.strokeStyle = c.base
+  ctx.strokeStyle = c.stripe ?? c.base
   ctx.lineWidth = 3.2
   path()
   ctx.stroke()
