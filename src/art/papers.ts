@@ -1,3 +1,4 @@
+import { PAPERS, pick } from '../gift/catalog'
 import { randomFrom } from './random'
 
 type Ctx = CanvasRenderingContext2D
@@ -10,7 +11,8 @@ const CLOUD = [
 
 /** Draws printed paper over a w by h area, in units where a parcel is 300 wide. */
 export function paintPaper(ctx: Ctx, id: string, w: number, h: number): void {
-  ;(PRINTS[id] ?? PRINTS.mega!)(ctx, w, h)
+  // Only an ID of the catalog: any name can stand in a link, also `valueOf`.
+  PRINTS[pick(PAPERS, id).id]!(ctx, w, h)
 }
 
 const PRINTS: Record<string, (ctx: Ctx, w: number, h: number) => void> = {

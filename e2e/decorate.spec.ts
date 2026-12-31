@@ -230,3 +230,23 @@ test('a long text wraps inside the sheet, here and on /open', async ({ page }) =
   // The card is still swinging open, so measure until it lies flat.
   await expect(async () => expect(Math.abs((await inside()) - here)).toBeLessThan(0.02)).toPass({ timeout: 5000 })
 })
+
+test('nothing moves without a button held', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a mouse')
+  await seed(page, draft({ stickers: [{ id: 'bear', x: 180, y: 100, size: 60, turn: 0 }], texts: [{ text: 'hello', x: 180, y: 380, size: 24, turn: 0 }] }))
+  await page.goto('/#decorate')
+  await tool(page, 'Add text').click()
+  await page.getByRole('textbox', { name: 'Text' }).fill('second')
+  await onSheet(page, 'Text: hello').click()
+  await page.getByRole('textbox', { name: 'Text' }).fill('')
+  const before = await spotOf(onSheet(page, 'Bear on the letter'))
+  const from = await centre(onSheet(page, 'Text: second'))
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(5, 5)
+  await page.mouse.up()
+  const bear = await centre(onSheet(page, 'Bear on the letter'))
+  await page.mouse.move(bear.x - 10, bear.y)
+  await page.mouse.move(bear.x + 10, bear.y, { steps: 5 })
+  expect(await spotOf(onSheet(page, 'Bear on the letter'))).toEqual(before)
+})

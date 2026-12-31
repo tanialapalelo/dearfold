@@ -47,6 +47,7 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 - `1` is the format version. `<data>` is compact JSON, compressed (deflate, `fflate`), then base64url.
 - Everything is after `#`. Browsers do not send that part to the server.
 - Decoding is strict: at most 12,000 characters in, at most 32 KB out (stop while unpacking, not after), then every field's type, range and length is checked. Anything wrong shows "This letter didn't arrive whole", with the advice to ask the sender to copy the link again.
+- A link never ends in `-` or `_`: some apps leave those out when they turn text into a link. A space after the JSON changes the end.
 - A test proves that the largest gift the editor allows, filled with text that compresses badly, still fits. Send also decodes its own link before showing it.
 - Over 2,000 characters, Send adds a note and still lets them send: "This is a long link. Some apps cut long links, so ask them to tell you if it doesn't open."
 

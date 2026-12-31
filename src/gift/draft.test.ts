@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { clearDraft, loadDraft, saveDraft } from './draft'
 import { sampleGift } from './sample'
-import { emptyGift } from './types'
+import { emptyGift, LIMITS } from './types'
 
 const store = (items = new Map<string, string>()) => ({
   getItem: (key: string) => items.get(key) ?? null,
@@ -34,4 +34,14 @@ it('works when the browser stores nothing', () => {
   expect(loadDraft()).toEqual(emptyGift())
   expect(saveDraft(sampleGift)).toBe(false)
   expect(() => clearDraft()).not.toThrow()
+})
+
+it('keeps a draft that is over the limit for a moment, while a word is being composed', () => {
+  vi.stubGlobal('localStorage', store())
+  const long = 'a'.repeat(LIMITS.letter + 5)
+  saveDraft({ ...sampleGift, letter: long, to: long, from: long, inside: long, texts: [{ ...sampleGift.texts[0]!, text: long }] })
+  const kept = loadDraft()
+  expect(kept.letter).toBe('a'.repeat(LIMITS.letter))
+  expect([kept.to.length, kept.from.length, kept.inside.length, kept.texts[0]!.text.length])
+    .toEqual([LIMITS.name, LIMITS.name, LIMITS.inside, LIMITS.text])
 })

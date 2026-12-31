@@ -29,7 +29,15 @@ export function encodeGift(gift: Gift): string {
     gift.to,
     gift.from,
   ]
-  return `${FORMAT}.${toBase64Url(deflateSync(strToU8(JSON.stringify(fields)), { level: 9 }))}`
+  // Apps that turn text into a link often leave out a - or _ at its end. A space
+  // after the JSON changes the end, and means nothing when it is read.
+  let json = JSON.stringify(fields)
+  let data: string
+  do {
+    data = toBase64Url(deflateSync(strToU8(json), { level: 9 }))
+    json += ' '
+  } while (/[-_]$/.test(data))
+  return `${FORMAT}.${data}`
 }
 
 /** The gift in a link's hash, or null when any part of it is missing or wrong. */

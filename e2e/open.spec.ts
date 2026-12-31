@@ -157,3 +157,47 @@ test('mute is remembered', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible()
 })
+
+test('a made-up ID draws the default, also when it is the name of something in JavaScript', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const id of ['valueOf', 'hasOwnProperty', 'constructor', 'velvet']) {
+    await open(page, { card: id, font: id, ink: id, paper: id, ribbon: id, ribbonColor: id, tape: id })
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'You have a letter' })).toBeVisible()
+    await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+    await expect(page.getByRole('button', { name: 'Read it again' })).toBeVisible({ timeout: 15_000 })
+  }
+})
+
+test('when a letter cannot be drawn, the page says so instead of going blank', async ({ page }) => {
+  page.removeAllListeners('console')
+  page.removeAllListeners('pageerror')
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => { throw new Error('no canvas') } })
+  await open(page)
+  await expect(page.getByRole('heading', { name: 'This letter didn’t open' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+})
+
+test('the letter can be read on a phone on its side', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 740, height: 300 })
+  await open(page)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  const again = page.getByRole('button', { name: 'Read it again' })
+  await expect(again).toBeVisible({ timeout: 15_000 })
+  await expect.poll(async () => (await letter(page).boundingBox())!.width).toBeGreaterThanOrEqual(250)
+  await again.click()
+  await expect(page.getByRole('button', { name: 'Unwrap it for me' })).toBeInViewport()
+})
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`the keyboard stays with the letter, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await open(page)
+    await page.getByRole('button', { name: 'Unwrap it for me' }).press('Enter')
+    await expect(letter(page)).toBeFocused({ timeout: 20_000 })
+    if (reducedMotion !== 'reduce') await page.getByRole('button', { name: 'Show it all' }).press('Enter')
+    await page.getByRole('button', { name: 'Read it again' }).press('Enter')
+    await expect(page.getByRole('button', { name: 'Unwrap it for me' })).toBeFocused()
+  })
+}

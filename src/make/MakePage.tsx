@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useSky } from '../art/useSky'
 import { COUNTS } from '../count'
-import { clearDraft, loadDraft, saveDraft } from '../gift/draft'
+import { clearDraft, loadDraft, onOtherTab, saveDraft } from '../gift/draft'
 import { emptyGift, type Gift } from '../gift/types'
 import { reachableStep, STEPS } from './steps'
 
@@ -9,6 +9,7 @@ export function MakePage() {
   const [gift, setGift] = useState<Gift>(loadDraft)
   const [saved, setSaved] = useState(true)
   const [letters, setLetters] = useState(1)
+  const current = useRef(letters)
   const asking = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   // The step is in the address, so the Back button of the browser works too.
@@ -25,7 +26,12 @@ export function MakePage() {
 
   useSky(gift.paper)
 
+  // Two tabs share one draft: without this, the older one would write over the newer.
+  useEffect(() => onOtherTab(setGift), [])
+
   const update = (change: Partial<Gift>) => {
+    // A step that tidies up as it goes away must not bring a deleted letter back.
+    if (letters !== current.current) return
     const next = { ...gift, ...change }
     setGift(next)
     setSaved(saveDraft(next))
@@ -81,6 +87,7 @@ export function MakePage() {
           <button type="button" className="button red" onClick={() => {
             clearDraft()
             setGift(emptyGift())
+            current.current = letters + 1
             setLetters(letters + 1)
             asking.current?.close()
             go(0)
