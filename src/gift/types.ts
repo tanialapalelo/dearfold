@@ -50,7 +50,7 @@ export const LIMITS = {
 } as const
 
 export const emptyGift = (): Gift => ({
-  card: 'pines',
+  card: 'fireworks',
   letter: '',
   font: 'aurore',
   ink: 'blue',

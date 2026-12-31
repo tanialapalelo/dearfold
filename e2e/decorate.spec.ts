@@ -131,7 +131,7 @@ test('at the limit adding is off and a sentence says why', async ({ page }) => {
   const texts = Array.from({ length: LIMITS.texts }, (_, i) => ({ text: `Hi ${i}`, x: 60, y: 300 + i * 20, size: 20, turn: 0 }))
   await seed(page, draft({ stickers, texts }))
   await page.goto('/#decorate')
-  await expect(tool(page, 'Add Santa')).toBeDisabled()
+  await expect(tool(page, 'Add Balloon')).toBeDisabled()
   await expect(tool(page, 'Add text')).toBeDisabled()
   await expect(page.getByText(/20 stickers/)).toBeVisible()
   await expect(page.getByText(/5 texts/)).toBeVisible()
@@ -227,5 +227,6 @@ test('a long text wraps inside the sheet, here and on /open', async ({ page }) =
   await page.getByRole('button', { name: 'Unwrap it for me' }).click()
   await page.getByRole('button', { name: 'Show it all' }).click()
   await expect(page.locator('.decorations.waiting')).toHaveCount(0)
-  await expect.poll(async () => Math.abs((await inside()) - here)).toBeLessThan(0.02)
+  // The card is still swinging open, so measure until it lies flat.
+  await expect(async () => expect(Math.abs((await inside()) - here)).toBeLessThan(0.02)).toPass({ timeout: 5000 })
 })

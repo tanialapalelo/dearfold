@@ -73,7 +73,7 @@ describe('a gift in a link', () => {
   it('draws the default for an ID it does not know', () => {
     const gift = decodeGift(withField(0, 'future-card'))
     expect(gift?.card).toBe('future-card')
-    expect(pick(CARDS, gift!.card).id).toBe('pines')
+    expect(pick(CARDS, gift!.card).id).toBe('fireworks')
     expect(pick(PAPERS, 'future-paper').id).toBe('mega')
   })
 })

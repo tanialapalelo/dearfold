@@ -1,6 +1,7 @@
-.card-step { display: grid; gap: 16px; align-items: start; }
-.card-step-large { width: min(100%, 104px); margin: 0 auto; }
-.card-step-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.card-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.card-step-choices { display: grid; gap: 12px; min-width: 0; }
+.card-step-large { width: min(100%, 112px); margin: 0 auto; }
+.card-step-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
 .card-step-choice { position: relative; display: grid; gap: 2px; min-height: 44px; text-align: center; font-size: 12px; line-height: 1.2; cursor: pointer; }
 .card-step-small { display: block; padding: 3px; border-radius: 8px; border: 3px solid transparent; }
 .card-step-choice:has(input:checked) .card-step-small { border-color: var(--berry); background: var(--milk); }
@@ -9,7 +10,7 @@
 .card-step-name { overflow-wrap: anywhere; }
 
 @media (min-width: 760px) {
-  .card-step { grid-template-columns: minmax(240px, 340px) 1fr; gap: 32px; }
+  .card-step { grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 32px; }
   .card-step-large { width: 100%; }
   .card-step-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; }
   .card-step-choice { font-size: 15px; gap: 6px; }

@@ -7,18 +7,31 @@ export interface Choice {
   name: string
 }
 
-export const CARDS: (Choice & { occasion: string })[] = [
-  { id: 'pines', name: 'Pines', occasion: 'christmas' },
-  { id: 'wreath', name: 'Wreath', occasion: 'christmas' },
-  { id: 'candles', name: 'Candles', occasion: 'christmas' },
-  { id: 'cottage', name: 'Cottage', occasion: 'christmas' },
-  { id: 'baubles', name: 'Baubles', occasion: 'christmas' },
-  { id: 'star', name: 'Star', occasion: 'christmas' },
-  { id: 'birthday', name: 'Birthday', occasion: 'birthday' },
-  { id: 'love', name: 'Love', occasion: 'love' },
-  { id: 'thanks', name: 'Thank you', occasion: 'thanks' },
-  { id: 'because', name: 'Just because', occasion: 'because' },
-  { id: 'blank', name: 'Blank', occasion: 'blank' },
+/** What is in season comes first. */
+export const CARD_KINDS: Choice[] = [
+  { id: 'newyear', name: 'New Year' },
+  { id: 'christmas', name: 'Christmas' },
+  { id: 'anyday', name: 'Any day' },
+]
+
+export const CARDS: (Choice & { kind: string })[] = [
+  { id: 'fireworks', name: 'Fireworks', kind: 'newyear' },
+  { id: 'y2027', name: '2027', kind: 'newyear' },
+  { id: 'midnight', name: 'Midnight', kind: 'newyear' },
+  { id: 'sunrise', name: 'Sunrise', kind: 'newyear' },
+  { id: 'lanterns', name: 'Lanterns', kind: 'newyear' },
+  { id: 'trumpet', name: 'Paper trumpet', kind: 'newyear' },
+  { id: 'pines', name: 'Pines', kind: 'christmas' },
+  { id: 'wreath', name: 'Wreath', kind: 'christmas' },
+  { id: 'candles', name: 'Candles', kind: 'christmas' },
+  { id: 'cottage', name: 'Cottage', kind: 'christmas' },
+  { id: 'baubles', name: 'Baubles', kind: 'christmas' },
+  { id: 'star', name: 'Star', kind: 'christmas' },
+  { id: 'birthday', name: 'Birthday', kind: 'anyday' },
+  { id: 'love', name: 'Love', kind: 'anyday' },
+  { id: 'thanks', name: 'Thank you', kind: 'anyday' },
+  { id: 'because', name: 'Just because', kind: 'anyday' },
+  { id: 'blank', name: 'Blank', kind: 'anyday' },
 ]
 
 /** `size` and `line` make the fonts look equally large at the same width. */
@@ -44,6 +57,36 @@ export const INKS: (Choice & { hex: string })[] = [
 /** What is in season comes first. */
 export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
   {
+    id: 'newyear',
+    name: 'New Year',
+    stickers: [
+      { id: 'sparkles', name: 'Sparkles' },
+      { id: 'popper', name: 'Party popper' },
+      { id: 'balloon', name: 'Balloon' },
+      { id: 'confetti', name: 'Confetti ball' },
+      { id: 'party', name: 'Party face' },
+      { id: 'glow', name: 'Glowing star' },
+      { id: 'clock', name: 'Clock' },
+      { id: 'alarmclock', name: 'Alarm clock' },
+      { id: 'hourglass', name: 'Hourglass' },
+      { id: 'calendar', name: 'Calendar' },
+      { id: 'trumpet', name: 'Trumpet' },
+      { id: 'drum', name: 'Drum' },
+      { id: 'firecracker', name: 'Firecracker' },
+      { id: 'mirrorball', name: 'Mirror ball' },
+      { id: 'topper', name: 'Top hat' },
+      { id: 'starstruck', name: 'Star eyes' },
+      { id: 'dizzy', name: 'Shooting star' },
+      { id: 'rocket', name: 'Rocket' },
+      { id: 'target', name: 'Target' },
+      { id: 'trophy', name: 'Trophy' },
+      { id: 'memo', name: 'Resolutions' },
+      { id: 'sun', name: 'Sunshine' },
+      { id: 'world', name: 'World' },
+      { id: 'pinata', name: 'Piñata' },
+    ],
+  },
+  {
     id: 'christmas',
     name: 'Christmas',
     stickers: [
@@ -59,18 +102,6 @@ export const STICKER_GROUPS: (Choice & { stickers: Choice[] })[] = [
       { id: 'present', name: 'Present' },
       { id: 'bell', name: 'Bell' },
       { id: 'scarf', name: 'Scarf' },
-    ],
-  },
-  {
-    id: 'newyear',
-    name: 'New Year',
-    stickers: [
-      { id: 'sparkles', name: 'Sparkles' },
-      { id: 'popper', name: 'Party popper' },
-      { id: 'balloon', name: 'Balloon' },
-      { id: 'confetti', name: 'Confetti ball' },
-      { id: 'party', name: 'Party face' },
-      { id: 'glow', name: 'Glowing star' },
     ],
   },
   {
@@ -212,6 +243,12 @@ export const STICKERS: Choice[] = STICKER_GROUPS.flatMap((group) => group.sticke
 /** `sky` is the color of the whole page around a gift in this paper. */
 export const PAPERS: (Choice & { sky: string })[] = [
   { id: 'mega', name: 'Mega mendung', sky: '#fbeab4' },
+  { id: 'fireworks', name: 'Fireworks', sky: '#fbe9c6' },
+  { id: 'goldstars', name: 'Gold stars', sky: '#e6e1f7' },
+  { id: 'streamers', name: 'Streamers', sky: '#dcebf7' },
+  { id: 'balloons', name: 'Balloons', sky: '#fbe3e6' },
+  { id: 'confetti', name: 'Confetti', sky: '#e9e2f8' },
+  { id: 'starlight', name: 'Starlight', sky: '#fbeecb' },
   { id: 'tartan', name: 'Tartan', sky: '#e2efdf' },
   { id: 'holly', name: 'Holly', sky: '#fbe4e1' },
   { id: 'gingerbread', name: 'Gingerbread', sky: '#dfeaf5' },
@@ -222,9 +259,7 @@ export const PAPERS: (Choice & { sky: string })[] = [
   { id: 'snow', name: 'Snow', sky: '#fde4cf' },
   { id: 'hearts', name: 'Hearts', sky: '#fbe3e6' },
   { id: 'gingham', name: 'Gingham', sky: '#e3efd8' },
-  { id: 'starlight', name: 'Starlight', sky: '#fbeecb' },
   { id: 'daisies', name: 'Daisies', sky: '#dcebf7' },
-  { id: 'confetti', name: 'Confetti', sky: '#e9e2f8' },
   { id: 'bows', name: 'Little bows', sky: '#fbe6d8' },
 ]
 
@@ -238,10 +273,13 @@ export const RIBBONS: Choice[] = [
 /** The shadow in a fold, the ribbon itself, its stitches, and stripes across it if it has them. */
 export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: string; stripe?: string })[] = [
   { id: 'berry', name: 'Berry', dark: '#9c3558', base: '#dd7693', light: '#ffd9e2' },
+  { id: 'gold', name: 'Gold', dark: '#a77b35', base: '#e6bf74', light: '#fff0cd' },
+  { id: 'goldstripe', name: 'Gold stripe', dark: '#b89a6a', base: '#fffaf0', light: '#fffaf0', stripe: '#e6bf74' },
+  { id: 'silver', name: 'Silver', dark: '#7d8598', base: '#cdd3df', light: '#fbfcff' },
+  { id: 'midnight', name: 'Midnight', dark: '#333f73', base: '#6272b0', light: '#d8def6' },
   { id: 'candycane', name: 'Candy cane', dark: '#c98a90', base: '#fffaf0', light: '#fffaf0', stripe: '#d4475c' },
   { id: 'forest', name: 'Forest', dark: '#24523f', base: '#4a8a6d', light: '#d3ebde' },
   { id: 'cream', name: 'Cream', dark: '#b89f86', base: '#f3e6d3', light: '#fffdf8' },
-  { id: 'gold', name: 'Gold', dark: '#a77b35', base: '#e6bf74', light: '#fff0cd' },
   { id: 'red', name: 'Red', dark: '#8a1d36', base: '#cc4359', light: '#f7a9b0' },
   { id: 'green', name: 'Green', dark: '#4b7d68', base: '#8dbba5', light: '#daf0e4' },
   { id: 'blue', name: 'Blue', dark: '#4f6fa8', base: '#8fb0df', light: '#dfecfb' },
@@ -251,6 +289,7 @@ export const RIBBON_COLORS: (Choice & { dark: string; base: string; light: strin
 
 export const TAPES: Choice[] = [
   { id: 'clear', name: 'Clear' },
+  { id: 'stars', name: 'Gold stars' },
   { id: 'red', name: 'Red' },
   { id: 'washi', name: 'Washi' },
   { id: 'holly', name: 'Holly berries' },

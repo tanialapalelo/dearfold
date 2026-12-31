@@ -19,7 +19,7 @@
 .wrap-paper { display: grid; gap: 2px; width: 64px; text-align: center; font-size: 12px; line-height: 1.2; }
 .wrap-swatch { display: block; padding: 3px; border-radius: 10px; border: 3px solid transparent; }
 .wrap-swatch .paper-swatch { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; }
-.wrap-name { overflow-wrap: anywhere; }
+.wrap-name { margin: 0 -4px; overflow-wrap: anywhere; }
 .wrap-choice:has(input:checked) .wrap-pill, .wrap-choice:has(input:checked) .wrap-swatch { border-color: var(--berry); }
 .wrap-choice:has(input:checked) .wrap-pill, .wrap-choice:has(input:checked) .wrap-name { color: var(--berry); font-weight: 700; }
 .wrap-choice:has(input:checked) .wrap-name { text-decoration: underline; text-underline-offset: 3px; }

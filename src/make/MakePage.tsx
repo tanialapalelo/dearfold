@@ -8,6 +8,7 @@ import { reachableStep, STEPS } from './steps'
 export function MakePage() {
   const [gift, setGift] = useState<Gift>(loadDraft)
   const [saved, setSaved] = useState(true)
+  const [letters, setLetters] = useState(1)
   const asking = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   // The step is in the address, so the Back button of the browser works too.
@@ -58,7 +59,8 @@ export function MakePage() {
       </header>
       <main className={`step step-${step.id}`}>
         <h1 ref={title} tabIndex={-1}>{step.title}</h1>
-        <step.Screen gift={gift} update={update} />
+        {/* After "Start over" a step forgets what it was showing, such as the kind of cards. */}
+        <step.Screen key={letters} gift={gift} update={update} />
         {COUNTS && at === 0 && <p className="note visits">We count visits, without cookies. What you write is never sent to us.</p>}
       </main>
       <footer className="bar">
@@ -79,6 +81,7 @@ export function MakePage() {
           <button type="button" className="button red" onClick={() => {
             clearDraft()
             setGift(emptyGift())
+            setLetters(letters + 1)
             asking.current?.close()
             go(0)
           }}>Delete it</button>
