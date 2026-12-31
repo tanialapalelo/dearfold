@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
+import { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
 import { CardArt } from '../art/CardArt'
 import { PaperLining } from '../art/PaperSwatch'
 import { Parcel } from '../art/parcel'
@@ -25,7 +25,28 @@ export function OpenPage() {
     () => location.hash,
   )
   const gift = useMemo(() => decodeGift(hash), [hash])
-  return gift ? <Unwrap key={hash} gift={gift} /> : <Broken />
+  return gift ? <Safely key={hash}><Unwrap gift={gift} /></Safely> : <Broken />
+}
+
+/** Without this, one mistake in drawing would leave the receiver with an empty page. */
+class Safely extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div className="open-page">
+        <header className="top"><a className="logo" href="/">Dearfold</a></header>
+        <main className="broken">
+          <h1>This letter didn’t open</h1>
+          <p>The link is whole, but this browser could not draw it. Try again, or open the link in another browser.</p>
+          <button type="button" className="button" onClick={() => location.reload()}>Try again</button>
+        </main>
+      </div>
+    )
+  }
 }
 
 function Broken() {
@@ -52,6 +73,7 @@ function Unwrap({ gift }: { gift: Gift }) {
   const page = useRef<HTMLDivElement>(null)
   const parcel = useRef<Parcel>(null)
   const helper = useRef(0)
+  const helpMe = useRef<HTMLButtonElement>(null)
   const quiet = useRef(muted)
   useSky(gift.paper)
 
@@ -113,7 +135,6 @@ function Unwrap({ gift }: { gift: Gift }) {
 
   useEffect(() => {
     if (phase !== 'writing') return
-    page.current?.focus({ preventScroll: true })
     const times = writingTimes(gift.letter)
     const start = performance.now() + 1500
     let count = 0
@@ -144,7 +165,10 @@ function Unwrap({ gift }: { gift: Gift }) {
     wakeSound()
     parcel.current!.untie()
     clearInterval(helper.current)
-    helper.current = window.setInterval(() => parcel.current!.tearNext(), 190)
+    helper.current = window.setInterval(() => {
+      // Nothing is drawn in a hidden tab, so the strips would pile up.
+      if (!document.hidden) parcel.current!.tearNext()
+    }, 190)
   }
 
   const again = () => {
@@ -155,6 +179,14 @@ function Unwrap({ gift }: { gift: Gift }) {
 
   const wrapped = phase === 'tied' || phase === 'paper'
   const open = phase === 'writing' || phase === 'read'
+
+  // The button that was pressed is gone in both cases. Without this, a keyboard starts at the top again.
+  useEffect(() => {
+    if (open) page.current?.focus({ preventScroll: true })
+  }, [open])
+  useEffect(() => {
+    if (round > 0) helpMe.current?.focus({ preventScroll: true })
+  }, [round])
 
   return (
     <div className={`open-page ${wrapped ? 'is-wrapped' : ''}`}>
@@ -191,7 +223,7 @@ function Unwrap({ gift }: { gift: Gift }) {
           {phase === 'paper' && 'Tear the paper: tap it, or drag across it'}
         </p>
         <div className="choices">
-          {wrapped && <button type="button" className="button small" onClick={unwrapForMe}>Unwrap it for me</button>}
+          {wrapped && <button ref={helpMe} type="button" className="button small" onClick={unwrapForMe}>Unwrap it for me</button>}
           {phase === 'writing' && <button type="button" className="button small" onClick={() => setPhase('read')}>Show it all</button>}
           {phase === 'read' && (
             <>

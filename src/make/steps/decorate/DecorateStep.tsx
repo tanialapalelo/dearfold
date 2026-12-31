@@ -24,7 +24,7 @@ export function DecorateStep({ gift, update }: StepProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const [chosen, setChosen] = useState<Chosen | null>(null)
   const [groupId, setGroupId] = useState(STICKER_GROUPS[0]!.id)
-  const drag = useRef<{ x: number; y: number; scale: number; from: Spot } | null>(null)
+  const drag = useRef<{ x: number; y: number; scale: number; from: Spot; on: Element } | null>(null)
 
   // Handlers and the clean-up at the end read the newest gift.
   const latest = useRef({ gift, update })
@@ -106,13 +106,15 @@ export function DecorateStep({ gift, update }: StepProps) {
     if (event.button !== 0) return
     choose(c)
     const sheet = wrap.current!.querySelector('.sheet')!.getBoundingClientRect()
-    drag.current = { x: event.clientX, y: event.clientY, scale: sheet.width / SHEET.width, from: spotOf(c)! }
+    drag.current = { x: event.clientX, y: event.clientY, scale: sheet.width / SHEET.width, from: spotOf(c)!, on: event.currentTarget }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const dragTo = (event: PointerEvent<HTMLButtonElement>, c: Chosen) => {
     const d = drag.current
-    if (!d) return
+    // The end of a drag is missed when the thing went away under it.
+    if (event.buttons === 0) drag.current = null
+    if (!d || event.buttons === 0 || d.on !== event.currentTarget) return
     const dx = (event.clientX - d.x) / d.scale
     const dy = (event.clientY - d.y) / d.scale
     change(c, move(d.from, c.kind, dx, dy, sheetHeight()))

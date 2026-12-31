@@ -4,6 +4,7 @@
   --berry-deep: #8c2647;
   --line: #e3a3b4;
   --milk: #fffdf6;
+  --fold: #dfcabe;
   --words: #6f2540;
   --soft: #83455a;
   --ink: #3d2a33;
@@ -169,8 +170,13 @@ dialog p { margin: 8px 0 20px; }
 .stage {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   /* The width of one page of the card: it has to fit between the top and the buttons. */
-  --page: min(410px, calc(50vw - 36px), calc((100dvh - 292px) * .75));
+  --fits: calc((100dvh - 292px) * .75);
+  --page: min(410px, calc(50vw - 36px), var(--fits));
 }
+/* In a low window, such as a phone on its side, the open letter stays large enough to read and the page scrolls. */
+.open-page:not(.is-wrapped) .stage { --fits: max(260px, calc((100dvh - 292px) * .75)); }
+/* Pulling the letter down must not reload the page. */
+html:has(.open-page) { overscroll-behavior-y: contain; }
 .headline { font-size: clamp(28px, 4vw, 40px); transition: opacity .5s; }
 .headline.away { opacity: 0; }
 .table { position: relative; width: var(--page); aspect-ratio: 3 / 4; display: grid; place-items: center; }
@@ -184,15 +190,28 @@ dialog p { margin: 8px 0 20px; }
 .book.is-open { translate: 50% 0; }
 .book-tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .7s cubic-bezier(.2, 1.3, .4, 1); }
 .book-tilt.held { transition: none; }
-.page { position: absolute; inset: 0; background: var(--milk); border-radius: 3px 10px 10px 3px; box-shadow: 0 18px 34px -10px rgb(160 88 63 / .32); overflow: hidden; }
-.page::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(150 100 90 / .16), transparent 11%); }
-.page-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c9bfa9 transparent; }
+/* One shadow for the whole card, so there is none on the fold. Behind the fold it has the fold's colour, which shows through the hair between the halves. */
+.book-tilt::before {
+  content: ''; position: absolute; inset: 1px; border-radius: 0 10px 10px 0; transform: translateZ(-1px);
+  box-shadow: 0 18px 34px -10px rgb(160 88 63 / .32); transition: left .5s ease-out .65s;
+}
+.book.is-open .book-tilt::before { left: calc(1px - 100%); border-radius: 10px; background: linear-gradient(90deg, transparent calc(50% - 2px), var(--fold) 0 calc(50% + 2px), transparent 0); }
+/* The fold is a straight edge: only the corners on the outside are round. Both halves darken towards it alike, behind the words. */
+.page, .cover-back {
+  --shade: rgb(150 100 90 / .34), rgb(150 100 90 / .17) 2.5%, rgb(150 100 90 / .06) 7%, transparent 13%;
+  position: absolute; inset: 0; overflow: hidden;
+}
+.page { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--shade)), var(--milk); }
+.page .sheet { background: none; }
+/* Always `scroll`: a scrollbar that comes and goes changes the width, and with it the height of the letter. */
+.page-scroll { height: 100%; overflow-y: scroll; scrollbar-width: thin; scrollbar-color: #c9bfa9 transparent; }
 .cover { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transform: translateZ(1px) rotateY(0deg); transition: transform 1.9s linear(0, .012 5%, .06 11%, .19 20%, .42 31%, .68 42%, .88 52%, 1 60%, .972 68%, .966 72%, .985 80%, 1 88%, .996 94%, 1); }
-.is-open .cover { transform: translateZ(1px) rotateY(-179.5deg); }
-.cover-front, .cover-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border-radius: 3px 10px 10px 3px; background: var(--milk); }
+.is-open .cover { transform: translateZ(0) rotateY(-180deg); }
+.cover-front, .cover-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border-radius: 0 10px 10px 0; background: var(--milk); }
 .cover-back .paper-lining { position: absolute; inset: 5%; width: 90%; height: 90%; border-radius: 2px; opacity: .92; }
-.cover-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(150 100 90 / .2), transparent 12%); }
-.cover-back { transform: rotateY(180deg); background: linear-gradient(270deg, #f3e4da, var(--milk) 13%); box-shadow: 0 18px 34px -10px rgb(160 88 63 / .32); }
+.cover-back { transform: rotateY(180deg); border-radius: 10px 0 0 10px; background: linear-gradient(270deg, var(--shade)), var(--milk); }
+/* The same shade, where it lies on the glued-in paper. */
+.cover-back::after { content: ''; position: absolute; inset: 5%; background: linear-gradient(270deg, rgb(150 100 90 / .17) -2.8%, rgb(150 100 90 / .06) 2.2%, transparent 8.9%); }
 .decorations { transition: opacity .8s; }
 .decorations.waiting { opacity: 0; }
 
@@ -208,7 +227,7 @@ dialog p { margin: 8px 0 20px; }
 
 /* With room at the sides, the words stand large on both sides of the gift. */
 @media (min-width: 1000px) and (min-height: 560px) {
-  .stage { position: relative; --page: min(410px, calc((100dvh - 250px) * .75)); }
+  .stage { position: relative; --fits: calc((100dvh - 250px) * .75); --page: min(410px, var(--fits)); }
   .headline {
     position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none;
     display: grid; grid-template-columns: 1fr calc(var(--page) * .84) 1fr; align-items: center;
@@ -224,12 +243,12 @@ dialog p { margin: 8px 0 20px; }
   .make-page nav { width: 100%; }
   .steps { justify-content: space-between; }
   .button.next { flex: 1; }
-  .stage { --page: min(410px, calc(100vw - 32px), calc((100dvh - 292px) * .75)); }
+  .stage { --page: min(410px, calc(100vw - 32px), var(--fits)); }
   .book.is-open { translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
   .card-life { display: none; }
-  .book, .book-tilt, .cover, .tag-arm.dropped, .decorations, .headline { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .book, .book-tilt, .book-tilt::before, .cover, .tag-arm.dropped, .decorations, .headline { transition-duration: .01s !important; transition-delay: 0s !important; }
 }

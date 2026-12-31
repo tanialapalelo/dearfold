@@ -63,3 +63,30 @@ test('nothing scrolls sideways', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), step).toBeLessThanOrEqual(0)
   }
 })
+
+test('a deleted letter stays deleted, also from the step with an empty text', async ({ page }) => {
+  await page.addInitScript((value) => {
+    if (!sessionStorage.getItem('seeded')) localStorage.setItem('dearfold.draft', value)
+    sessionStorage.setItem('seeded', '1')
+  }, draft({ letter: 'Dear you' }))
+  await page.goto('/#decorate')
+  await page.getByRole('button', { name: 'Add text' }).click()
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await page.getByRole('button', { name: 'Delete it' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pick a card')
+  expect(await page.evaluate(() => localStorage.getItem('dearfold.draft'))).toBeNull()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('textbox', { name: 'Your letter' })).toHaveValue('')
+})
+
+test('two tabs share one draft', async ({ page, context }) => {
+  await page.goto('/#letter')
+  const other = await context.newPage()
+  await other.route('**/count', (route) => route.fulfill({ status: 200, body: '' }))
+  await other.goto('/#letter')
+  await other.getByRole('textbox', { name: 'Your letter' }).fill('Dear you')
+  await expect(page.getByRole('textbox', { name: 'Your letter' })).toHaveValue('Dear you')
+  await other.getByRole('button', { name: 'Start over' }).click()
+  await other.getByRole('button', { name: 'Delete it' }).click()
+  await expect(page.getByRole('textbox', { name: 'Your letter' })).toHaveValue('')
+})

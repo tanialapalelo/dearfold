@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { FONTS, INKS } from '../src/gift/catalog'
+import { FONT_KINDS, FONTS, INKS } from '../src/gift/catalog'
 import { encodeGift } from '../src/gift/link'
 import { emptyGift, LIMITS, type Gift } from '../src/gift/types'
 
@@ -22,6 +22,9 @@ const seed = (page: Page, value: string) =>
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'Your letter' })
 
+const showKindOf = (page: Page, font: (typeof FONTS)[number]) =>
+  page.getByRole('button', { name: FONT_KINDS.find((k) => k.id === font.kind)!.name, exact: true }).click()
+
 const SAMPLE = 'Dear you, I kept thinking about the winter we burned the cookies and ate them anyway. '.repeat(8).slice(0, 600)
 
 test('the letter starts empty with a placeholder, has a counter and a limit', async ({ page }) => {
@@ -42,6 +45,7 @@ test('fonts and inks can be chosen, named, and the text changes at once', async 
   await seed(page, draft({ letter: 'Dear you' }))
   await page.goto('/#letter')
   for (const f of FONTS) {
+    await showKindOf(page, f)
     await expect(page.getByRole('radio', { name: f.name, exact: true })).toHaveCount(1)
     await expect(page.getByText(f.name, { exact: true })).toHaveCSS('font-family', f.family)
   }
@@ -49,6 +53,7 @@ test('fonts and inks can be chosen, named, and the text changes at once', async 
   await expect(field(page)).toHaveCSS('font-family', /Cutive Mono/)
   for (const i of INKS) await expect(page.getByRole('radio', { name: i.name, exact: true })).toHaveCount(1)
   await page.getByRole('radio', { name: 'Red', exact: true }).check({ force: true })
+  await expect(page.getByText('Colour: Red')).toBeVisible()
   await expect(field(page)).toHaveCSS('color', 'rgb(178, 32, 46)')
 })
 
@@ -64,6 +69,7 @@ test('Next is off for white space only and works after typing', async ({ page })
 test('text, font and ink are still there after a reload', async ({ page }) => {
   await page.goto('/#letter')
   await field(page).fill('Dear you')
+  await page.getByRole('button', { name: 'Printed', exact: true }).click()
   await page.getByRole('radio', { name: 'Book', exact: true }).check({ force: true })
   await page.getByRole('radio', { name: 'Plum', exact: true }).check({ force: true })
   await page.reload()
@@ -84,6 +90,7 @@ test('the field grows with the text and has no scrollbar of its own', async ({ p
 test('the text is big enough that a tap does not zoom the page', async ({ page }) => {
   await page.goto('/#letter')
   for (const f of FONTS) {
+    await showKindOf(page, f)
     await page.getByText(f.name, { exact: true }).click()
     const size = await field(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
     expect(size).toBeGreaterThanOrEqual(16)

@@ -30,6 +30,15 @@ describe('a gift in a link', () => {
     expect(decodeGift(encodeGift(gift))).toEqual(gift)
   })
 
+  it('never ends in a sign that apps leave out when they turn text into a link', () => {
+    for (let i = 0; i < 600; i++) {
+      const gift = { ...sampleGift, letter: `Letter number ${i}` }
+      const data = encodeGift(gift)
+      expect(data).toMatch(/[A-Za-z0-9]$/)
+      expect(decodeGift(data)).toEqual(gift)
+    }
+  })
+
   it('is only in the part after the #', () => {
     const url = new URL(giftUrl(sampleGift, 'https://example.test'))
     expect(url.pathname + url.search).toBe('/open')

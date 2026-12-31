@@ -1,3 +1,4 @@
+import { pick, RIBBONS, TAPES } from '../gift/catalog'
 import type { Gift } from '../gift/types'
 import { agePaper, paintInside, paintPaper, star } from './papers'
 import { contains, cutPieces, type Point } from './pieces'
@@ -105,15 +106,18 @@ export class Parcel {
   private collapsed = false
   private collapsedFor = 0
   private done = false
+  private readonly gift: Wrapping
   tied: boolean
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    private readonly gift: Wrapping,
+    gift: Wrapping,
     private readonly events: Events = {},
     private readonly calm = false,
   ) {
     this.ctx = canvas.getContext('2d')!
+    // An ID this version does not know becomes the default here, once for everything that is drawn.
+    this.gift = { ...gift, ribbon: pick(RIBBONS, gift.ribbon).id, tape: pick(TAPES, gift.tape).id }
     this.seed = seedOf(JSON.stringify([gift.paper, gift.ribbon, gift.ribbonColor, gift.tape, gift.inside]))
     this.random = randomFrom(this.seed + 5)
     this.tied = gift.ribbon !== 'none'

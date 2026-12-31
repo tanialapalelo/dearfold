@@ -28,7 +28,7 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 |---|---|
 | Card | ID of one of 17 designs |
 | Letter | Up to 1,000 characters, line breaks kept |
-| Font, ink | ID of one of 8 fonts, one of 5 inks |
+| Font, ink | ID of one of 24 fonts, one of 20 colours |
 | Stickers | Up to 20: sticker ID, x, y, size, rotation |
 | Added text | Up to 5: up to 60 characters, x, y, size, rotation; uses the letter's font and ink |
 | Paper, ribbon, ribbon colour, tape | IDs: 19 papers; bow, flat band, twine, none; 13 colours; tape clear, gold stars, red, washi or holly |
@@ -47,6 +47,7 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 - `1` is the format version. `<data>` is compact JSON, compressed (deflate, `fflate`), then base64url.
 - Everything is after `#`. Browsers do not send that part to the server.
 - Decoding is strict: at most 12,000 characters in, at most 32 KB out (stop while unpacking, not after), then every field's type, range and length is checked. Anything wrong shows "This letter didn't arrive whole", with the advice to ask the sender to copy the link again.
+- A link never ends in `-` or `_`: some apps leave those out when they turn text into a link. A space after the JSON changes the end.
 - A test proves that the largest gift the editor allows, filled with text that compresses badly, still fits. Send also decodes its own link before showing it.
 - Over 2,000 characters, Send adds a note and still lets them send: "This is a long link. Some apps cut long links, so ask them to tell you if it doesn't open."
 
@@ -54,7 +55,7 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 A step indicator is on top; Back and Next are at the bottom, within thumb reach. Steps can be revisited. The draft saves to `localStorage` on every change; "Start over" asks first, then deletes it.
 
 1. **Card.** Three kinds, one shown at a time: 6 New Year cards, 6 Christmas cards, and "Any day" with birthday, love, thank you, just because and a blank one. A new letter starts with the first card of the season. All are original cut-paper art drawn as SVG.
-2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 8 fonts, 5 inks, character counter. Next is off while the letter is empty, and says why.
+2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 24 fonts under three kinds (Handwriting, Fancy, Printed), 20 colours that are all readable on the card, character counter. Next is off while the letter is empty, and says why.
 3. **Decorate.** 132 stickers of eight kinds (New Year, Christmas, animals, love, dreamy, garden, food, moods), one kind shown at a time, plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
 4. **Wrap.** 19 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
 5. **Send.** The wrapped gift, the link with "Copy link", a message with "Copy message", the phone's own share menu where it exists, and "Try opening it", which opens the real receiver page in a new tab. Text says: "Anyone with this link can read the letter."
