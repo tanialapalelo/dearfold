@@ -9,7 +9,7 @@
 4. A link sent today still opens after new cards and papers are added.
 
 ## Not in this version
-More than 11 cards, category filters, more than 15 papers, stickers on the wrapping, the backup gift code with its "Open your letter" box, photos, music, accounts, scheduled sending, languages other than English.
+More than 17 cards, more than 19 papers, stickers on the wrapping, the backup gift code with its "Open your letter" box, photos, music, accounts, scheduled sending, languages other than English.
 
 ## It has failed if
 A letter is lost or cannot be opened, letter text reaches a server, or the tearing looks like a fade-out.
@@ -26,12 +26,12 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 
 | Part | Rule |
 |---|---|
-| Card | ID of one of 11 designs |
+| Card | ID of one of 17 designs |
 | Letter | Up to 1,000 characters, line breaks kept |
 | Font, ink | ID of one of 8 fonts, one of 5 inks |
 | Stickers | Up to 20: sticker ID, x, y, size, rotation |
 | Added text | Up to 5: up to 60 characters, x, y, size, rotation; uses the letter's font and ink |
-| Paper, ribbon, ribbon colour, tape | IDs: 15 papers; bow, flat band, twine, none; 10 colours; tape clear, red, washi or holly |
+| Paper, ribbon, ribbon colour, tape | IDs: 19 papers; bow, flat band, twine, none; 13 colours; tape clear, gold stars, red, washi or holly |
 | Inside print | Up to 24 characters, printed over and over on the inside of the wrapping paper. May be empty |
 | Tag | For and From, up to 30 characters each. Either may be empty |
 
@@ -53,10 +53,10 @@ One `Gift` object holds everything. The editor changes it, the link carries it, 
 ## The sender's five steps
 A step indicator is on top; Back and Next are at the bottom, within thumb reach. Steps can be revisited. The draft saves to `localStorage` on every change; "Start over" asks first, then deletes it.
 
-1. **Card.** 6 Christmas cards, 1 each for birthday, love, thank you and just because, and a blank one. All are original cut-paper art drawn as SVG.
+1. **Card.** Three kinds, one shown at a time: 6 New Year cards, 6 Christmas cards, and "Any day" with birthday, love, thank you, just because and a blank one. A new letter starts with the first card of the season. All are original cut-paper art drawn as SVG.
 2. **Letter.** Type straight onto the open card. It starts empty with a placeholder. 8 fonts, 5 inks, character counter. Next is off while the letter is empty, and says why.
-3. **Decorate.** 114 stickers of eight kinds (Christmas, New Year, animals, love, dreamy, garden, food, moods), one kind shown at a time, plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
-4. **Wrap.** 15 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
+3. **Decorate.** 132 stickers of eight kinds (New Year, Christmas, animals, love, dreamy, garden, food, moods), one kind shown at a time, plus "Add text". Tap to add; drag, resize, rotate, delete. Every action also works with buttons or keys. Can be skipped.
+4. **Wrap.** 19 papers, ribbon style and colour, tape, the words printed inside the paper, and the tag. The gift updates live.
 5. **Send.** The wrapped gift, the link with "Copy link", a message with "Copy message", the phone's own share menu where it exists, and "Try opening it", which opens the real receiver page in a new tab. Text says: "Anyone with this link can read the letter."
 
 If copying is blocked, the text is selected and the page says to copy it by hand. There are no submitted forms and no email-only links.
@@ -76,9 +76,9 @@ With "reduce motion" on, untying and tearing are short fades. The letter is real
 - Every paper has its own `sky`: `useSky(gift.paper)` colours the whole page, on both pages, and it changes at once when another paper is picked. Berry text is readable on each of them.
 - Large lettering is part of the picture. On a wide screen "You have" and "a letter" stand large on both sides of the gift. Every card except the blank one has a greeting.
 - The pictures in `docs/screens/` show what goes where. Their colours and lettering are from before: follow this section and the receiver page instead.
-- Papers: mega mendung (first), tartan, holly, gingerbread, silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow, hearts, gingham, starlight, daisies, confetti, little bows. No kawung or parang: both appear in lists of patterns once reserved for royalty.
+- Papers: mega mendung (first), fireworks, gold stars, streamers, balloons, tartan, holly, gingerbread, silk check in the Bugis-Makassar style, pine, candy stripe, kraft, snow, hearts, gingham, starlight, daisies, confetti, little bows. No kawung or parang: both appear in lists of patterns once reserved for royalty.
 - The tag hangs on a string and swings.
-- Paper is printed pattern plus grain, creases and soft light. Ribbon is slim and drawn flat (`src/art/fabric.ts`): one color, a darker inside, a fine line along each edge, open loops that the paper shows through. One ribbon has slanted stripes. No shine and no computed light.
+- Paper is printed pattern plus grain, creases and soft light. Ribbon is slim and drawn flat (`src/art/fabric.ts`): one color, a darker inside, a fine line along each edge, open loops that the paper shows through. Two ribbons have slanted stripes. No shine and no computed light.
 - Paper and tearing are drawn on a canvas. Every strip has its own shape; nothing is cut in advance until the last pieces fall.
 - Sounds (rip, ribbon, reveal) are generated in the browser, so there are no audio files or licences.
 - Works on current Safari, Chrome and Firefox, phone and desktop, and must open inside the Instagram and WhatsApp browsers. If sound, sharing or copying is missing there, the rest still works. Never scrolls sideways.

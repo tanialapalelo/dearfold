@@ -169,9 +169,9 @@ export function DecorateStep({ gift, update }: StepProps) {
       </div>
       <div className="decorate-tools">
         <div className="decorate-stickers">
-          <div className="decorate-kinds" role="group" aria-label="Kinds of stickers">
+          <div className="kinds" role="group" aria-label="Kinds of stickers">
             {STICKER_GROUPS.map((g) => (
-              <button key={g.id} type="button" className="decorate-kind" aria-pressed={g.id === group.id} onClick={() => setGroupId(g.id)}>
+              <button key={g.id} type="button" className="kind" aria-pressed={g.id === group.id} onClick={() => setGroupId(g.id)}>
                 {g.name}
               </button>
             ))}

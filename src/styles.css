@@ -78,10 +78,19 @@ dialog::backdrop { background: rgb(140 70 90 / .35); }
 dialog p { margin: 8px 0 20px; }
 
 /* Paper things, shared by both pages */
+/* A row of kinds to choose from, such as New Year or Animals. On a phone it is swiped. */
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kind { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 3px solid transparent; background: var(--milk); font-size: 15px; white-space: nowrap; }
+.kind[aria-pressed='true'] { border-color: var(--berry); color: var(--berry); font-weight: 700; }
+@media (max-width: 759px) {
+  .kinds { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * clamp(16px, 3vw, 32px)); padding: 4px clamp(16px, 3vw, 32px); }
+  .kind { flex: none; }
+}
+
 .card-art { position: relative; display: block; width: 100%; overflow: hidden; }
 .card-art svg { display: block; width: 100%; height: auto; }
 .card-art .card-life { position: absolute; inset: 0; will-change: transform; }
-.card-life * { transform-box: fill-box; }
+:where(.card-life [class^='life-']) { transform-box: fill-box; }
 .life-snow { animation: snow 12s linear infinite; }
 .life-snow.other { animation-name: snow-other; }
 .life-flame { transform-origin: 50% 100%; animation: flame 2.3s ease-in-out infinite; }
@@ -99,6 +108,10 @@ dialog p { margin: 8px 0 20px; }
 .life-wings { transform-box: fill-box; transform-origin: 50% 60%; animation: wings .7s ease-in-out infinite alternate; }
 .life-flutter { animation: flutter 11s ease-in-out infinite; }
 .life-wing { animation: wing .34s ease-in-out infinite alternate; }
+.life-burst { transform-origin: 50% 50%; opacity: 0; animation: burst 4.2s ease-out infinite; }
+.life-tick { transform-origin: 50% 80%; animation: tick 60s steps(60) infinite; }
+@keyframes burst { 0% { opacity: 0; transform: scale(.12); } 12% { opacity: .95; } 34% { opacity: .75; transform: scale(1); } 52%, 100% { opacity: 0; transform: scale(1.12) translateY(5px); } }
+@keyframes tick { to { transform: rotate(360deg); } }
 @keyframes turn { to { transform: rotate(360deg) rotateX(360deg); } }
 @keyframes rise { 10% { opacity: .9; } 45% { translate: 9px -150px; } 75% { opacity: .8; translate: -7px -255px; } to { opacity: 0; translate: 5px -345px; } }
 @keyframes sun { 0%, 100% { opacity: .15; transform: scale(.82); } 50% { opacity: .75; transform: scale(1.02); } }

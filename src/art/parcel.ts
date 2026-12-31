@@ -1,5 +1,5 @@
 import type { Gift } from '../gift/types'
-import { agePaper, paintInside, paintPaper } from './papers'
+import { agePaper, paintInside, paintPaper, star } from './papers'
 import { contains, cutPieces, type Point } from './pieces'
 import { randomFrom, seedOf } from './random'
 import { drawRibbon, drawRope, looseRopes } from './ribbon'
@@ -708,7 +708,7 @@ function drawTape(ctx: CanvasRenderingContext2D, id: string): void {
     ctx.lineTo(-27, 9)
     for (let i = 6; i >= 0; i--) ctx.lineTo(-27 - (i % 2 ? 2 : 0), -9 + i * 3)
     ctx.closePath()
-    ctx.fillStyle = id === 'red' ? 'rgb(190 40 50 / .92)' : id === 'washi' ? 'rgb(247 226 170 / .94)' : id === 'holly' ? 'rgb(255 250 240 / .95)' : 'rgb(255 255 255 / .3)'
+    ctx.fillStyle = id === 'red' ? 'rgb(190 40 50 / .92)' : id === 'washi' ? 'rgb(247 226 170 / .94)' : id === 'holly' || id === 'stars' ? 'rgb(255 250 240 / .95)' : 'rgb(255 255 255 / .3)'
     ctx.fill()
     ctx.shadowBlur = 0
     ctx.clip()
@@ -734,6 +734,7 @@ function drawTape(ctx: CanvasRenderingContext2D, id: string): void {
         ctx.fill()
       }
     }
+    if (id === 'stars') for (let i = -22; i <= 22; i += 11) star(ctx, i, i % 2 ? 2.4 : -2.2, 4, i, '#dfae52')
     const gloss = ctx.createLinearGradient(-20, -9, 8, 9)
     gloss.addColorStop(0, 'rgb(255 255 255 / 0)')
     gloss.addColorStop(0.5, `rgb(255 255 255 / ${id === 'clear' ? 0.34 : 0.16})`)

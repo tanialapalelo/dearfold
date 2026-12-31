@@ -325,6 +325,97 @@ const PRINTS: Record<string, (ctx: Ctx, w: number, h: number) => void> = {
       ctx.restore()
     })
   },
+  fireworks(ctx, w, h) {
+    fill(ctx, '#c3c8ee', w, h)
+    const random = randomFrom(97)
+    const colors = ['#e07a94', '#f6cf7c', '#fffaf0', '#8dbba5', '#f3aebb']
+    ctx.lineCap = 'round'
+    scatter(w, h, 52, (x, y) => {
+      const reach = 13 + random() * 11
+      const turn = random() * TAU
+      const color = colors[Math.floor(random() * colors.length)]!
+      ctx.save()
+      ctx.translate(x + random() * 12, y + random() * 12)
+      for (let i = 0; i < 12; i++) {
+        const a = turn + (i * TAU) / 12
+        const far = i % 2 ? reach * 0.72 : reach
+        ctx.strokeStyle = i % 2 ? '#fffaf0' : color
+        ctx.lineWidth = i % 2 ? 1.1 : 1.9
+        line(ctx, Math.cos(a) * reach * 0.28, Math.sin(a) * reach * 0.28, Math.cos(a) * far, Math.sin(a) * far)
+        if (!(i % 2)) dot(ctx, Math.cos(a) * (far + 4), Math.sin(a) * (far + 4), 1.2, color)
+      }
+      ctx.restore()
+      dot(ctx, x + 28 + random() * 6, y + 6 + random() * 10, 1.1, '#fff6d8')
+    })
+  },
+  goldstars(ctx, w, h) {
+    fill(ctx, '#fffaf0', w, h)
+    const random = randomFrom(37)
+    const colors = ['#e6bf74', '#f3d79a', '#d9a94f']
+    scatter(w, h, 27, (x, y) => {
+      const color = colors[Math.floor(random() * colors.length)]!
+      const [px, py] = [x + random() * 11, y + random() * 11]
+      if (random() < 0.62) star(ctx, px, py, 4 + random() * 5, random() * TAU, color)
+      else dot(ctx, px, py, 1.3 + random() * 1.3, color)
+    })
+  },
+  streamers(ctx, w, h) {
+    fill(ctx, '#fbd5cf', w, h)
+    const random = randomFrom(67)
+    const colors = ['#fffaf0', '#e07a94', '#f3c56a', '#8dbba5', '#8fb0df']
+    ctx.lineCap = 'round'
+    scatter(w, h, 44, (x, y) => {
+      ctx.save()
+      ctx.translate(x + random() * 10, y + random() * 10)
+      ctx.rotate(random() * TAU)
+      ctx.strokeStyle = colors[Math.floor(random() * colors.length)]!
+      ctx.lineWidth = 3.2
+      ctx.beginPath()
+      // A curl of paper: loops that move along while they go round.
+      for (let i = 0; i <= 40; i++) {
+        const a = (i / 40) * TAU * 2.5
+        ctx.lineTo(-17 + i * 0.85 + Math.cos(a) * 4.5, Math.sin(a) * 6)
+      }
+      ctx.stroke()
+      ctx.restore()
+      dot(ctx, x + 26 + random() * 6, y + 4 + random() * 10, 1.9, colors[Math.floor(random() * colors.length)]!)
+    })
+  },
+  balloons(ctx, w, h) {
+    fill(ctx, '#cfe6f2', w, h)
+    const random = randomFrom(19)
+    const colors = ['#e58aa0', '#f3c56a', '#8dbba5', '#b9a2d8', '#efa884', '#fffaf0']
+    ctx.lineCap = 'round'
+    scatter(w, h, 45, (x, y) => {
+      const color = colors[Math.floor(random() * colors.length)]!
+      ctx.save()
+      ctx.translate(x + random() * 9, y + random() * 9)
+      ctx.rotate((random() - 0.5) * 0.6)
+      ctx.strokeStyle = '#a9927f'
+      ctx.lineWidth = 0.9
+      ctx.beginPath()
+      ctx.moveTo(0, 11)
+      ctx.bezierCurveTo(-5, 17, 5, 20, 0, 27)
+      ctx.stroke()
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.moveTo(0, 11)
+      ctx.bezierCurveTo(-15, 1, -11, -14, 0, -14)
+      ctx.bezierCurveTo(11, -14, 15, 1, 0, 11)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.moveTo(0, 9)
+      ctx.lineTo(-3, 13.5)
+      ctx.lineTo(3, 13.5)
+      ctx.fill()
+      ctx.strokeStyle = 'rgb(255 255 255 / .75)'
+      ctx.lineWidth = 1.8
+      ctx.beginPath()
+      ctx.arc(0, -4, 6.6, Math.PI * 1.05, Math.PI * 1.45)
+      ctx.stroke()
+      ctx.restore()
+    })
+  },
 }
 
 /** Creases, soft light from the top left and paper grain, over what is already drawn. */
@@ -472,7 +563,7 @@ function dot(ctx: Ctx, x: number, y: number, r: number, color: string) {
   ctx.fill()
 }
 
-function star(ctx: Ctx, x: number, y: number, r: number, turn: number, color: string) {
+export function star(ctx: Ctx, x: number, y: number, r: number, turn: number, color: string) {
   ctx.fillStyle = color
   ctx.beginPath()
   for (let i = 0; i < 10; i++) {
