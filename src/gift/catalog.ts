@@ -34,24 +34,62 @@ export const CARDS: (Choice & { kind: string })[] = [
   { id: 'blank', name: 'Blank', kind: 'anyday' },
 ]
 
-/** `size` and `line` make the fonts look equally large at the same width. */
-export const FONTS: (Choice & { family: string; size: number; line: number })[] = [
-  { id: 'aurore', name: 'Aurore', family: '"La Belle Aurore", cursive', size: 23, line: 1.4 },
-  { id: 'pen', name: 'Pen', family: '"Nanum Pen Script", cursive', size: 25, line: 1.25 },
-  { id: 'beanie', name: 'Beanie', family: '"Reenie Beanie", cursive', size: 27, line: 1.15 },
-  { id: 'crayon', name: 'Crayon', family: 'Gaegu, cursive', size: 21, line: 1.35 },
-  { id: 'brush', name: 'Brush', family: 'Caveat, cursive', size: 24, line: 1.3 },
-  { id: 'book', name: 'Book', family: 'Lora, serif', size: 17, line: 1.65 },
-  { id: 'typewriter', name: 'Typewriter', family: '"Cutive Mono", monospace', size: 17, line: 1.6 },
-  { id: 'italic', name: 'Italic', family: '"Cormorant Garamond", serif', size: 21, line: 1.4 },
+export const FONT_KINDS: Choice[] = [
+  { id: 'hand', name: 'Handwriting' },
+  { id: 'fancy', name: 'Fancy' },
+  { id: 'print', name: 'Printed' },
 ]
 
+/** `size` and `line` make the fonts look equally large at the same width. */
+export const FONTS: (Choice & { kind: string; family: string; size: number; line: number })[] = [
+  { id: 'aurore', name: 'Aurore', kind: 'hand', family: '"La Belle Aurore", cursive', size: 23, line: 1.4 },
+  { id: 'pen', name: 'Pen', kind: 'hand', family: '"Nanum Pen Script", cursive', size: 25, line: 1.25 },
+  { id: 'beanie', name: 'Beanie', kind: 'hand', family: '"Reenie Beanie", cursive', size: 27, line: 1.15 },
+  { id: 'crayon', name: 'Crayon', kind: 'hand', family: 'Gaegu, cursive', size: 21, line: 1.35 },
+  { id: 'brush', name: 'Brush', kind: 'hand', family: 'Caveat, cursive', size: 24, line: 1.3 },
+  { id: 'neat', name: 'Neat', kind: 'hand', family: '"Patrick Hand", cursive', size: 22, line: 1.35 },
+  { id: 'bubbly', name: 'Bubbly', kind: 'hand', family: '"Indie Flower", cursive', size: 20, line: 1.5 },
+  { id: 'light', name: 'Light', kind: 'hand', family: '"Shadows Into Light", cursive', size: 21, line: 1.45 },
+  { id: 'quick', name: 'Quick', kind: 'hand', family: 'Zeyada, cursive', size: 27, line: 1.2 },
+  { id: 'marker', name: 'Marker', kind: 'hand', family: '"Gochi Hand", cursive', size: 21, line: 1.3 },
+  { id: 'school', name: 'School', kind: 'hand', family: '"Cedarville Cursive", cursive', size: 20, line: 1.6 },
+  { id: 'dancing', name: 'Dancing', kind: 'fancy', family: '"Dancing Script", cursive', size: 24, line: 1.4 },
+  { id: 'wedding', name: 'Wedding', kind: 'fancy', family: '"Great Vibes", cursive', size: 28, line: 1.35 },
+  { id: 'ribbon', name: 'Ribbon', kind: 'fancy', family: 'Sacramento, cursive', size: 29, line: 1.35 },
+  { id: 'paris', name: 'Paris', kind: 'fancy', family: 'Parisienne, cursive', size: 24, line: 1.4 },
+  { id: 'postcard', name: 'Postcard', kind: 'fancy', family: 'Pacifico, cursive', size: 18, line: 1.7 },
+  { id: 'book', name: 'Book', kind: 'print', family: 'Lora, serif', size: 17, line: 1.65 },
+  { id: 'typewriter', name: 'Typewriter', kind: 'print', family: '"Cutive Mono", monospace', size: 17, line: 1.6 },
+  { id: 'italic', name: 'Italic', kind: 'print', family: '"Cormorant Garamond", serif', size: 21, line: 1.4 },
+  { id: 'classic', name: 'Classic', kind: 'print', family: '"Playfair Display", serif', size: 18, line: 1.6 },
+  { id: 'round', name: 'Round', kind: 'print', family: 'Fredoka, sans-serif', size: 18, line: 1.5 },
+  { id: 'modern', name: 'Modern', kind: 'print', family: '"Josefin Sans", sans-serif', size: 19, line: 1.5 },
+  { id: 'poster', name: 'Poster', kind: 'print', family: '"Amatic SC", cursive', size: 28, line: 1.2 },
+  { id: 'pixel', name: 'Pixel', kind: 'print', family: 'VT323, monospace', size: 22, line: 1.25 },
+]
+
+/** Every colour is dark enough to read as small text on the card. */
 export const INKS: (Choice & { hex: string })[] = [
   { id: 'blue', name: 'Blue', hex: '#23395b' },
-  { id: 'black', name: 'Black', hex: '#2b2422' },
-  { id: 'red', name: 'Red', hex: '#b2202e' },
+  { id: 'royal', name: 'Royal blue', hex: '#2447b8' },
+  { id: 'sky', name: 'Sky', hex: '#1f6fb2' },
+  { id: 'teal', name: 'Teal', hex: '#0f6e73' },
+  { id: 'emerald', name: 'Emerald', hex: '#147a4b' },
   { id: 'green', name: 'Green', hex: '#2e4b3e' },
+  { id: 'olive', name: 'Olive', hex: '#5f6420' },
+  { id: 'gold', name: 'Gold', hex: '#8a6410' },
+  { id: 'orange', name: 'Orange', hex: '#b5530f' },
+  { id: 'coral', name: 'Coral', hex: '#c4452f' },
+  { id: 'red', name: 'Red', hex: '#b2202e' },
+  { id: 'wine', name: 'Wine', hex: '#6b1a2b' },
+  { id: 'rose', name: 'Rose', hex: '#b04a62' },
+  { id: 'pink', name: 'Pink', hex: '#c2377a' },
   { id: 'plum', name: 'Plum', hex: '#6a3d5b' },
+  { id: 'lilac', name: 'Lilac', hex: '#8a5aa8' },
+  { id: 'purple', name: 'Purple', hex: '#5b2f91' },
+  { id: 'brown', name: 'Brown', hex: '#6b4226' },
+  { id: 'grey', name: 'Grey', hex: '#5f6368' },
+  { id: 'black', name: 'Black', hex: '#2b2422' },
 ]
 
 /** What is in season comes first. */

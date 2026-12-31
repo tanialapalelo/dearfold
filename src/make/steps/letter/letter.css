@@ -10,15 +10,17 @@
 .sheet:has(.letter-step-field:focus-visible) { outline: 2px solid var(--berry); outline-offset: 2px; }
 .letter-step-tools { display: grid; gap: 14px; align-content: start; }
 .letter-step-count { text-align: right; }
-.letter-step-fonts, .letter-step-inks { display: flex; flex-wrap: wrap; gap: 8px; }
+.letter-step-fonts { display: flex; flex-wrap: wrap; gap: 8px; }
+.letter-step-inks { display: flex; flex-wrap: wrap; gap: 4px; }
+.letter-step-ink-name { margin: 0 0 -8px; font-size: 15px; }
 .letter-step-choice { position: relative; cursor: pointer; }
 .letter-step-font, .letter-step-ink {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px;
   border: 3px solid transparent; background: var(--milk); font-size: 18px;
 }
-.letter-step-ink { font-size: 14px; }
-.letter-step-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--soft); }
+.letter-step-ink { padding: 0; background: none; }
+.letter-step-dot { width: 30px; height: 30px; border-radius: 50%; }
 .letter-step-choice:has(input:checked) > span { border-color: var(--berry); color: var(--berry); font-weight: 700; }
 .letter-step-choice:has(input:focus-visible) > span { outline: 3px solid var(--berry); outline-offset: 2px; }
 

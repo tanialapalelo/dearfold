@@ -65,6 +65,25 @@ test('untie, tear and read', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Touch the ribbon to untie it')
 })
 
+test('the open card is one sheet of paper with a straight fold', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Unwrap it for me' }).click()
+  await page.getByRole('button', { name: 'Show it all' }).click({ timeout: 20_000 })
+  const halves = () => page.evaluate(() => {
+    const left = document.querySelector('.cover-back')!
+    const right = document.querySelector('.page')!
+    const [l, r] = [left.getBoundingClientRect(), right.getBoundingClientRect()]
+    const [ls, rs] = [getComputedStyle(left), getComputedStyle(right)]
+    return {
+      gap: Math.abs(l.right - r.left) < 0.5,
+      level: Math.abs(l.top - r.top) < 0.5 && Math.abs(l.bottom - r.bottom) < 0.5,
+      corners: [ls.borderTopRightRadius, ls.borderBottomRightRadius, rs.borderTopLeftRadius, rs.borderBottomLeftRadius],
+      outside: ls.borderTopLeftRadius === rs.borderTopRightRadius,
+    }
+  })
+  await expect.poll(halves).toEqual({ gap: true, level: true, corners: ['0px', '0px', '0px', '0px'], outside: true })
+})
+
 test('taps alone open it too', async ({ page }) => {
   await open(page, { ribbon: 'none' })
   const box = (await parcel(page).boundingBox())!
